@@ -4,6 +4,21 @@
 
 One RTX 3080 Laptop (SM86, 16 GiB, Windows WDDM), Ryzen 9 5900HX (8 cores), 32 GiB DDR4-3200, two 1 TB SK hynix NVMe drives. Driver 621.47 reports CUDA 13.5. Desktop applications share memory. Stock power control. These observations stay outside the V100 ranking.
 
+## Same-budget results on this laptop
+
+Every row covers the same 300 unique tasks, BFCL parallel_multiple at 512 tokens and MMLU Global Facts at 768. Each category contributes half to the mean. Hits per GPU kJ uses all requests, including misses. Time and board energy exclude model loading. Both the mean and efficiency are local summaries of two categories. Only complete protocols appear here.
+
+| Model | BFCL | Facts | Mean | Hits | s | GPU Wh | tok/J | Hits/kJ | Peak MiB | Errors | Limit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Qwen4 96K | 175/200 | 63/100 | 75.25% | 238 | 514.2 | 14.675 | 1.104 | 4.505 | 16074 | 0 | 4 |
+| Glimmer IQ3_S 8K | 168/200 | 66/100 | 75.00% | 234 | 1340.42 | 42.259 | 0.525 | 1.538 | 14943 | 0 | 1 |
+
+Paired comparisons show candidate-only passes, Qwen4-only passes and the two-sided exact McNemar p-value. Multiple comparisons are exploratory.
+
+| Candidate | BFCL | Global Facts |
+|---|---|---|
+| Glimmer IQ3_S 8K | 8 / 15 / 0.21 | 18 / 15 / 0.7283 |
+
 ## Established benchmarks
 
 The same seeded, greedy, low-effort OpenAI-compatible streaming client runs on each model. Only complete categories from established datasets enter this table. These are local results with a specified budget. No model-card result is attributed to a quantized file.
@@ -68,15 +83,22 @@ The chart shows up to six runs with all three checks correct. Bars show absolute
 
 | Run | Checks | s | First TTFT ms | Input t/s | Decode t/s | GPU J | tok/J | VRAM MiB | RAM MiB | Draft |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| amp86-128 | 3 | 14.27 | 10475 | 124.1 | 70.3 | 966.4 | 0.265 | 16342 | 32168 | – |
+| amp86-map-128 | 3 | 2.74 | 1568 | 779.7 | 249.6 | 257.3 | 0.995 | 15996 | 31806 | – |
 | dio-32-a | 3 | 4.78 | 2223 | 562.2 | 112.1 | 475.8 | 0.549 | 13988 | 27944 | 231/405 |
 | et-d15-b | 3 | 128.05 | 74292 | – | – | 6493.7 | 0.039 | 16364 | 32570 | – |
 | et-plain-b | 3 | 12.14 | 1743 | – | – | 1270.8 | 0.203 | 16233 | 29274 | – |
+| exl-d15-a | 3 | 7.04 | 4960 | 709.1 | 57.3 | 517.0 | 0.503 | 12790 | 22265 | 239/315 |
 | exl-d7-b | 3 | 9.76 | 6392 | 671.3 | 36.4 | 754.0 | 0.345 | 13619 | 20084 | 223/259 |
 | exl-plain | 3 | 25.74 | 9821 | 120.1 | 21.8 | 1788.5 | 0.145 | 12081 | 18724 | – |
 | i3-b1024 | 3 | 4.66 | 2046 | 589.7 | 111.1 | 469.2 | 0.554 | 15595 | 30152 | 229/420 |
+| i3-cp0 | 3 | 4.6 | 1986 | 694.8 | 121.2 | 467.8 | 0.556 | 14116 | 15849 | 232/375 |
 | i3-d3 | 3 | 7.81 | 2080 | 576.7 | 47.6 | 836.9 | 0.311 | 15237 | 29462 | 189/207 |
 | i3-d7 | 3 | 5.44 | 2123 | 569.0 | 86.0 | 555.9 | 0.468 | 15245 | 29516 | 216/287 |
+| i3-embed | 3 | 4.67 | 2093 | 580.5 | 113.5 | 472.0 | 0.553 | 14534 | 17441 | 231/405 |
 | i3-f16-old | 3 | 4.86 | 2227 | 559.9 | 108.2 | 480.3 | 0.541 | 15247 | 28785 | 229/420 |
+| i3-hybrid-pp | 3 | 4.64 | 1953 | 703.4 | 118.1 | 459.8 | 0.565 | 14368 | 17048 | 231/390 |
+| i3-hybrid-vram | 3 | 5.2 | 2218 | 536.7 | 97.7 | 524.0 | 0.496 | 14006 | 20069 | 231/390 |
 | i3-no-fa | 3 | 5.22 | 2567 | 487.8 | 107.0 | 513.9 | 0.506 | 15387 | 30650 | 229/420 |
 | i3-off | 3 | 14.51 | 2056 | 594.2 | 21.3 | 1611.2 | 0.161 | 13479 | 28245 | – |
 | i3-q4 | 3 | 4.44 | 2114 | 576.1 | 127.1 | 446.9 | 0.584 | 15121 | 29369 | 234/360 |
@@ -104,6 +126,7 @@ The chart shows up to six runs with all three checks correct. Bars show absolute
 | reason-high | 0 | 9.73 | 2159 | 564.5 | 69.7 | 1050.3 | 0.486 | 13991 | 19454 | 418/1187 |
 | reason-medium | 0 | 10.03 | 2157 | 567.1 | 67.2 | 1076.9 | 0.474 | 13987 | 19327 | 415/1356 |
 | reason-xhigh | 0 | 9.0 | 2162 | 567.4 | 77.5 | 968.7 | 0.526 | 13987 | 19519 | 427/1089 |
+| sgl-i3-b | 3 | 41.09 | 21097 | – | – | 3251.3 | 0.08 | 15084 | 18489 | – |
 | strata10460-d0-b | 3 | 15.87 | 2707 | 419.1 | 20.4 | 1749.7 | 0.149 | 13218 | 16831 | – |
 | turbo-blas | 3 | 6.83 | 4148 | 288.5 | 125.4 | 699.2 | 0.372 | 14161 | 30284 | 229/420 |
 | turbo-chain-b | 3 | 4.61 | 2162 | 553.0 | 125.3 | 460.7 | 0.564 | 14105 | 30110 | 229/420 |
@@ -148,15 +171,22 @@ llama-server -m MODEL --alias Glimmer15 --host localhost --port 9932 --no-webui 
 
 For d > 0 append `--spec-type draft-dflash2 --spec-draft-model DRAFT --spec-draft-n-max d --spec-draft-ngl 99`. The first Glimmer pair uses IQ3_S with d=0 and d=15. In the overrides below m is a filename suffix, ctx is context, k/v are cache types, cache is host cache MiB, cpu selects logical processors, extra appends arguments and env changes the process environment. An environment setting alone cannot confirm a kernel change.
 
+- **amp86-128** `{"ctx": 4096, "engine": "amp86", "pp": 128}`
+- **amp86-map-128** `{"ctx": 4096, "engine": "amp86", "mapped": true, "pp": 128}`
 - **dio-32-a** `{"ctx": 32768, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **et-d15-b** `{"ctx": 4096, "d": 15, "engine": "meta", "port": 9936}`
 - **et-plain-b** `{"ctx": 4096, "d": 0, "engine": "meta", "port": 9935}`
+- **exl-d15-a** `{"ctx": 32768, "d": 15, "engine": "exl", "port": 9959}`
 - **exl-d7-b** `{"ctx": 4096, "d": 7, "engine": "exl", "port": 9934}`
 - **exl-plain** `{"ctx": 4096, "d": 0, "engine": "exl"}`
 - **i3-b1024** `{"b": 1024, "d": 15, "m": "-IQ3_S", "ub": 512}`
+- **i3-cp0** `{"ctx": 32768, "d": 15, "extra": ["--load-mode", "dio", "--ctx-checkpoints", "0"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **i3-d3** `{"d": 3, "m": "-IQ3_S"}`
 - **i3-d7** `{"d": 7, "m": "-IQ3_S"}`
+- **i3-embed** `{"ctx": 8192, "d": 15, "extra": ["--load-mode", "dio", "-ot", "^token_embd\\.weight$=CUDA0"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **i3-f16-old** `{"d": 15, "engine": "b13565", "m": "-IQ3_S"}`
+- **i3-hybrid-pp** `{"b": 1024, "cache": 256, "ctx": 32768, "d": 15, "extra": ["--load-mode", "dio", "--ctx-checkpoints", "0"], "k": "q4_0", "m": "-IQ3_S", "t": 4, "ub": 512, "v": "q4_0"}`
+- **i3-hybrid-vram** `{"ctx": 32768, "d": 15, "extra": ["--load-mode", "dio", "-ot", "^blk\\.0\\.ffn_(up|gate)\\.weight$=CPU"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **i3-no-fa** `{"d": 15, "fa": "off", "m": "-IQ3_S"}`
 - **i3-off** `{"d": 0, "m": "-IQ3_S"}`
 - **i3-q4** `{"d": 15, "k": "q4_0", "m": "-IQ3_S", "v": "q4_0"}`
@@ -184,6 +214,7 @@ For d > 0 append `--spec-type draft-dflash2 --spec-draft-model DRAFT --spec-draf
 - **reason-high** `{"ctx": 32768, "d": 15, "effort": "high", "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **reason-medium** `{"ctx": 32768, "d": 15, "effort": "medium", "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **reason-xhigh** `{"ctx": 32768, "d": 15, "effort": "xhigh", "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
+- **sgl-i3-b** `{"ctx": 4096, "d": 0, "engine": "sgl", "port": 9964, "rankfix": true}`
 - **strata10460-d0-b** `{"d": 0, "engine": "strata"}`
 - **turbo-blas** `{"blas": 1, "ctx": 4096, "d": 15, "engine": "turbo", "iq3": true, "ngl": 99, "port": 9950}`
 - **turbo-chain-b** `{"ctx": 16384, "d": 15, "engine": "turbo", "iq3": true, "ngl": 99, "port": 9960, "tree": 0, "w8": 0}`
@@ -218,7 +249,11 @@ Qwen4-35B-A3B Uncensored SC117 IQ2_S 96K, local Strata 0.1.81 fb649f5f43bb CUDA 
 [AtomicChat Uncensored](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/tree/f20fac75066605b274f66f86defa22bc4533fe5f). No additional adapter. Source order and hashes are independent of inference measurements.
 
 - Muse-Glimmer-1.5-30B-Uncensored-IQ2_M.gguf · 9845178816 bytes · f1dd056f021fe6d74ecbfc1b24e27e4bc7d48213cb9dc6bbc40565bc11d188c6
+- Muse-Glimmer-1.5-30B-Uncensored-IQ2_XXS.gguf · 7955190976 bytes · e276c981177ad76c800ffddeb91430a5aee8c89acc20f1d4f6dbbc203316d9d6
 - Muse-Glimmer-1.5-30B-Uncensored-IQ3_S.gguf · 12524102336 bytes · 941fd0ab6ac8eb3ba01f5be1a962608163010f981213f29bc9c7e9c0c834f388
+- Muse-Glimmer-1.5-30B-Uncensored-IQ4_XS.gguf · 15218454464 bytes · be1dfc821e7e89b16e372dff19dd22302385d3dde77ecf9c0e4290695734f9c7
+- Muse-Glimmer-1.5-30B-Uncensored-Q3_K_M.gguf · 13680542176 bytes · f0683380ee9dc1b22fcf3d70b9a684ca9561c5fb3e3440a64996e3e09ac20ef3
+- Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf · 16935316192 bytes · 8550cacbb313e343263de526873a3b2300da712b92e7600be4e3b1301c7381a3
 - Muse-Glimmer-1.5-30B-Uncensored-RCO-10650M-IQ3_S_RCO.gguf · 10649952448 bytes · 4f6695bf45e374ca2115ba8c8c2989314474f6d72f16bd2af273a53f2ddf69f8
 - dflash-Muse-Glimmer-1.5-30B-Q4_0.gguf · 1573620736 bytes · ade49be1cfe1eb9c697431ebd0c86533529207ce19bebc8b98d1ecabe755611a
 - dflash-Muse-Glimmer-1.5-30B-Q8_0.gguf · 2959526912 bytes · b261158ba7a3944c723da189adaa5f0f92fefe71310b4e7ae4bdd96c02331235
@@ -267,6 +302,7 @@ Two Python tasks compare syntax trees to a short list of permitted answers. Equi
 | agent-mix36-a | Y / Y / Y / 6 of 6 | 13.01 | 409 | 442.2 | 91.3 | 1412.5 | 0.594 | 19847 | 12995 | 727/1545 |
 | agent-qwen-a | N / Y / N / 6 of 6 | 6.92 | 327 | 165.4 | 158.5 | 528.9 | 0.794 | 26358 | 14816 | 256/316 |
 | agent-rco-a | Y / Y / Y / 6 of 6 | 12.26 | 399 | 447.4 | 100.4 | 1316.2 | 0.644 | 19256 | 12337 | 741/1470 |
+| agent-exl-d15-a | Y / Y / Y / 6 of 6 | 17.77 | 494 | 254.8 | 130.2 | 1574.3 | 0.473 | 22582 | 12840 | 669/1140 |
 | agent-i4-d15-a | Y / Y / Y / 6 of 6 | 23.98 | 739 | 251.8 | 39.9 | 1703.3 | 0.429 | 16655 | 15424 | 640/1230 |
 | agent-i4-fit-a | Y / Y / Y / 6 of 6 | 36.03 | 380 | 524.2 | 24.5 | 4115.5 | 0.197 | 15420 | 14598 | – |
 | agent-q3km-d0 | Y / Y / Y / 6 of 6 | 36.76 | 388 | 465.3 | 23.6 | 4201.2 | 0.189 | 17354 | 13264 | – |
@@ -301,8 +337,33 @@ Four BFCL parallel_multiple tasks and six MMLU College Computer Science question
 
 | Run | BFCL / CS / length stops | s | TTFT ms | Input t/s | Decode t/s | GPU J | tok/J | RAM MiB | VRAM MiB | Draft |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| subset-i2-sample | 4 / 6 / 0 | 34.42 | 610 | 579.1 | 69.2 | 3862.3 | 0.473 | 25546 | 11562 | 1536/4215 |
 | subset-i4-d15-a | 4 / 6 / 0 | 82.27 | 1066 | 362.0 | 26.0 | 5568.0 | 0.325 | 18034 | 15460 | 1490/4635 |
 | subset-q3km-d15 | 4 / 5 / 0 | 35.26 | 593 | 567.4 | 77.9 | 4000.6 | 0.527 | 15752 | 15062 | 1717/5700 |
+
+## Reasoning budget sensitivity
+
+The streaming screen repeated with a 1,024-token cap for each request. The short screen above has much smaller budgets.
+
+| Run | Hits / reasoning tokens / length stops | s | TTFT ms | Input t/s | Decode t/s | GPU J | tok/J | RAM MiB | VRAM MiB | Draft |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| cap-high | 3 / 976 / 0 | 15.16 | 345 | 584.2 | 89.0 | 1668.7 | 0.682 | 16831 | 14113 | 976/2385 |
+| cap-low | 3 / 99 / 0 | 4.65 | 339 | 575.4 | 114.8 | 462.1 | 0.565 | 23525 | 14113 | 231/405 |
+| cap-medium | 3 / 828 / 0 | 14.41 | 342 | 572.5 | 82.3 | 1578.2 | 0.627 | 22693 | 14116 | 839/2235 |
+| cap-xhigh | 3 / 808 / 0 | 12.84 | 333 | 581.7 | 92.5 | 1408.8 | 0.689 | 15624 | 14090 | 838/1935 |
+
+## Record filtering
+
+The same seeded lookup with client-side selection of the requested log numbers before inference. This requires an indexable record format and excludes the index build time.
+
+| Run | Input tokens · exact · reused | s | TTFT ms | Input t/s | Decode t/s | GPU J | tok/J | RAM MiB | VRAM MiB | Draft |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| compress-i3 filter4096 | 215 · True · 0 | 1.4 | 666 | 428.9 | 121.2 | 105.3 | 0.997 | 20914 | 14106 | 94/150 |
+| compress-i3 filter8192 | 215 · True · 145 | 1.11 | 371 | 262.8 | 127.1 | 122.4 | 0.858 | 20986 | 14106 | 94/150 |
+| compress-i3 filter16384 | 217 · True · 145 | 1.22 | 395 | 272.7 | 117.8 | 127.1 | 0.842 | 21059 | 14106 | 95/165 |
+| compress-i3 filter32768 | 219 · True · 145 | 0.89 | 387 | 281.3 | 166.5 | 89.4 | 1.086 | 21115 | 14106 | 89/105 |
+| compress-i3 filter65536 | 219 · True · 145 | 1.14 | 398 | 274.9 | 145.7 | 109.0 | 1.11 | 21225 | 14106 | 110/150 |
+| compress-i3 filter131072 | 221 · True · 145 | 1.2 | 372 | 287.1 | 122.2 | 104.1 | 1.067 | 21327 | 14106 | 99/165 |
 
 ## Separate vision screen
 
@@ -311,8 +372,10 @@ Three synthetic 448×336 PNG inputs test color, OCR and counting. Exact text, 38
 | Run | Hits | s | TTFT ms | Input t/s | Decode t/s | GPU J | tok/J | RAM MiB | VRAM MiB | Draft |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | vision-i2-gpu-a | 3/3 | 6.11 | 784 | 322.6 | 53.1 | 618.0 | 0.311 | 14752 | 13221 | 150/585 |
+| vision-i2-gpu-d0 | 2/3 | 9.58 | 816 | 332.8 | 23.9 | 1032.4 | 0.165 | 25801 | 11555 | – |
 | vision-i3-cpu-a | 3/3 | 43.78 | 13757 | 19.1 | 68.0 | 1718.9 | 0.106 | 26992 | 13855 | 147/480 |
 | vision-i3-gpu-a | 3/3 | 10.9 | 802 | 343.8 | 21.3 | 1190.0 | 0.153 | 13220 | 13985 | – |
+| vision-i3-gpu-d15 | 3/3 | 5.32 | 826 | 309.0 | 68.6 | 525.5 | 0.346 | 26462 | 15786 | 147/480 |
 
 ## Established vision subset
 
@@ -340,6 +403,11 @@ Four replays compare streamed fragments, ordinary responses and recipients from 
 - **agent-mix36-a** `{"ctx": 32768, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-Lab-Mix36", "v": "q4_0"}`
 - **agent-qwen-a** `{"m": "qwen"}`
 - **agent-rco-a** `{"ctx": 32768, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S_RCO", "v": "q4_0"}`
+- **cap-high** `{"ctx": 32768, "d": 15, "effort": "high", "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "screen_cap": 1024, "v": "q4_0"}`
+- **cap-low** `{"ctx": 32768, "d": 15, "effort": "low", "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "screen_cap": 1024, "v": "q4_0"}`
+- **cap-medium** `{"ctx": 32768, "d": 15, "effort": "medium", "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "screen_cap": 1024, "v": "q4_0"}`
+- **cap-xhigh** `{"ctx": 32768, "d": 15, "effort": "xhigh", "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "screen_cap": 1024, "v": "q4_0"}`
+- **compress-i3** `{"ctx": 32768, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **ctx-128** `{"ctx": 131072, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **ctx-16** `{"ctx": 16384, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **ctx-32** `{"ctx": 32768, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
@@ -349,14 +417,19 @@ Four replays compare streamed fragments, ordinary responses and recipients from 
 - **mmmu-design-i3-gpu** `{"ctx": 8192, "d": 0, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0", "vision": "mmproj-Muse-Glimmer-1.5-30B-INT4"}`
 - **parse-i3-a** `{"d": 15, "m": "-IQ3_S"}`
 - **vision-i2-gpu-a** `{"ctx": 8192, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ2_M", "v": "q4_0", "vision": "mmproj-Muse-Glimmer-1.5-30B-INT4"}`
+- **vision-i2-gpu-d0** `{"ctx": 8192, "d": 0, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ2_M", "v": "q4_0", "vision": "mmproj-Muse-Glimmer-1.5-30B-INT4"}`
 - **vision-i3-cpu-a** `{"ctx": 8192, "d": 15, "extra": ["--load-mode", "dio", "--no-mmproj-offload"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0", "vision": "mmproj-Muse-Glimmer-1.5-30B-INT4"}`
 - **vision-i3-gpu-a** `{"ctx": 8192, "d": 0, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0", "vision": "mmproj-Muse-Glimmer-1.5-30B-INT4"}`
+- **vision-i3-gpu-d15** `{"ctx": 8192, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "reserve": 1728, "ub": 128, "v": "q4_0", "vision": "mmproj-Muse-Glimmer-1.5-30B-INT4"}`
+- **agent-exl-d15-a** `{"ctx": 32768, "d": 15, "engine": "exl", "port": 9959}`
+- **subset-i2-sample** `{"ctx": 32768, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ2_M", "v": "q4_0"}`
 - **agent-i4-d15-a** `{"ctx": 4096, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ4_XS", "reserve": 2176, "v": "q4_0"}`
 - **subset-i4-d15-a** `{"ctx": 4096, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ4_XS", "reserve": 2176, "v": "q4_0"}`
 - **agent-i4-fit-a** `{"ctx": 4096, "d": 0, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ4_XS", "reserve": 768, "v": "q4_0"}`
 - **agent-q3km-d0** `{"ctx": 4096, "d": 0, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-Q3_K_M", "reserve": 768, "v": "q4_0"}`
 - **agent-q3km-d15** `{"ctx": 4096, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-Q3_K_M", "reserve": 2176, "v": "q4_0"}`
 - **subset-q3km-d15** `{"ctx": 4096, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-Q3_K_M", "reserve": 2176, "v": "q4_0"}`
+- **agent-sgl-i3-b** `{"ctx": 4096, "d": 0, "engine": "sgl", "port": 9964, "rankfix": true}`
 - **ctx-turbo-chain-b** `{"ctx": 16384, "d": 15, "engine": "turbo", "iq3": true, "ngl": 99, "port": 9960, "tree": 0, "w8": 0}`
 - **ctx-turbo-wide-b** `{"ctx": 16384, "d": 15, "engine": "turbo", "iq3": true, "ngl": 99, "port": 9962, "tree": 0, "w8": 1}`
 
@@ -373,6 +446,8 @@ Sizes are the buffers listed during loading in MiB, summed across target and dra
 | ctx-64 | 53/53 + 6/6 | 12868.54 | 551.09 | 418.68 | False | 228 | 14260.0 |
 | ctx-8 | 53/53 + 6/6 | 12868.54 | 551.09 | 122.93 | False | 234 | 13947.0 |
 | dio-32-a | 53/53 + 6/6 | 12868.54 | 551.09 | 249.68 | True | 127 | 13988.4 |
+| i3-embed | 53/53 + 6/6 | 13419.62 | 0 | 122.93 | True | 255 | 14534.1 |
+| i3-hybrid-vram | 53/53 + 6/6 | 12759.61 | 660.01 | 249.68 | True | 255 | 14006.1 |
 | i4-d15-a | 49/53 + 6/6 | 14325.7 | 1663.46 | 97.44 | True | 228 | 15460.1 |
 | i4-fit-a | 53/53 | 13819.57 | 681.34 | 56.8 | True | 228 | 14598.0 |
 | mix36-a | 53/53 + 6/6 | 11870.38 | 551.09 | 249.68 | True | 126 | 12994.7 |
@@ -382,8 +457,10 @@ Sizes are the buffers listed during loading in MiB, summed across target and dra
 | q3km-d0 | 53/53 | 12483.16 | 551.09 | 56.8 | True | 251 | 13270.8 |
 | q3km-d15 | 53/53 + 6/6 | 13971.4 | 551.09 | 101.8 | True | 228 | 15062.0 |
 | vision-i2-gpu-a | 53/53 + 6/6 | 10313.72 | 551.09 | 122.93 | True | 126 | 13221.4 |
+| vision-i2-gpu-d0 | 53/53 | 8825.48 | 551.09 | 77.93 | True | 251 | 11554.8 |
 | vision-i3-cpu-a | 53/53 + 6/6 | 12868.54 | 551.09 | 122.93 | True | 126 | 13855.4 |
 | vision-i3-gpu-a | 53/53 | 11380.3 | 551.09 | 77.93 | True | 126 | 13985.4 |
+| vision-i3-gpu-d15 | 53/53 + 6/6 | 12868.54 | 551.09 | 122.93 | True | 255 | 15786.1 |
 
 ## Prior laptop results
 
@@ -552,4 +629,33 @@ Both use Windows x64, MSVC 19.44.35230, CMake 4.4.4 with Ninja, CUDA 13.5.37 and
 ~~~text
 cmake -G Ninja -B BUILD -S SOURCE -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=86 -DCUDAToolkit_ROOT=CUDA_ROOT -DCMAKE_CUDA_COMPILER=CUDA_ROOT/bin/nvcc.exe -DLLAMA_BUILD_UI=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_CURL=OFF -DGGML_NATIVE=ON "-DGGML_CUDA_FA_QUANTS=q4_0-q4_0;q8_0-q8_0;f16-f16;bf16-bf16;f8_e4m3-f8_e4m3;q8_0-q4_0" -DCMAKE_CUDA_FLAGS=--threads=1
 cmake --build BUILD --target llama-server -j 3
+~~~
+
+
+## Packed INT4 on this laptop
+
+The original SM86 runner allocated 16,444,825,592 device bytes at 4K. The second build replaced only the input embedding allocation with a CUDA-mapped, page-locked host table of 693,428,736 bytes. It allocated 15,751,396,856 device bytes. The first request dropped from 12.17 to 1.82 seconds. The identical JSON request and repeat dropped from 1.09 and 1.01 to 0.48 and 0.44 seconds. Total board energy went from 966 to 257 J. Peak device-wide usage fell from 16,342 to 15,996 MiB. The two processes used different memory layouts under WDDM. These are single passes under high memory pressure, and they exclude the separate 74–77 seconds spent verifying weights.
+
+Both runs produced 40, 108 and 108 tokens. They took 5, 8 and 8 speculative rounds. The native runner includes the first generated token in prefill time. Its decode count omits that first token. The corresponding 7.8, 13.375 and 13.375 tokens per round measure committed output, including corrections. No acceptance percentage is inferred without proposal counts. The first prompt reused zero tokens, then 149 and 174. The two stdio tests are unmodified INT4 behavior. They use the same rendered input as the other native probes.
+
+The optional [Uncensored Strata package](https://huggingface.co/alesha-pro/Muse-Glimmer-1.5-30B-Uncensored-Strata/tree/1e3cad120af5eb8b54b021ffd9ad09233bb64f55) supplies the Meta target, assistant and a separate 1,360,256-byte control vector. SHA-256 of the vector is 9665431790c4797100c66a4c48a0e548ee8cb06e43db078e3841bfbdd9d165fe. The suffix INT4-U identifies its optional runtime preset. No GGUF target from AtomicChat is combined with this file. The base tokenizer and template come from the pinned Meta revision. The isolated HTTP wrapper uses the fork’s own tool parser and text template, adds a tokenizer endpoint and exposes the timing counters. Images are disabled in this wrapper.
+
+~~~text
+GLIMMER_PREFILL=128 GLIMMER_PROPOSAL=3 python glimmer_serve.py serve --model-dir MODEL_ROOT --runner MAPPED_RUNNER --gpus 1 --capacity 16384 --reasoning-effort low --host localhost --port PORT
+~~~
+
+Place the Meta tokenizer, tokenizer config and template in the packed-int4 subdirectory when using the upstream frontend. Only INT4-U adds the package's vector preset at scale 1.0, layers 1 through 51. The quality tasks measure ordinary model capabilities. They do not measure unrestricted behavior.
+
+## Longer-context engine checks
+
+The EXL3 3.0 bpw target and assistant with a 32K window, Q6 cache and 15 proposals completed all three short tasks in 7.04 s and all nine internal steps in 17.77 s. The peak was approximately 12,840 MiB. This makes it a candidate when memory headroom matters. The 4K result with seven proposals uses a different context size.
+
+Turbo's 16K IQ3_S probe with the BF16-selector assistant took 26.15 s for retrieval and reversed retrieval, compared with 26.13 s with the W8 switch. Both answered both requests correctly. This difference is too small to rank the kernels. The 16K short screen used a fresh process in each case.
+
+## SGLang GGUF loader
+
+SGLang 1.0.1 in an isolated Linux environment used PyTorch 2.15.0+cu132. It warned that its tested wheel combination used CUDA 13.4. The original loader read a vocabulary dimension of one instead of 202,048. All 731 packed GGUF tensors had two singleton dimensions in the NumPy view. A separate loader copy, limited to this exact IQ3_S filename, checks for those dimensions, takes the two zero indices and restores one-dimensional vectors. It checks every packed byte count and explicitly checks the vocabulary dimension. The original 1 × 1 × 202048 × 2860 view became 202048 × 2860. SGLang reported 1,045 weight tensors after processing, 154.50 s to load and 2.31 GiB available. The loader SHA-256 changed from 4ae009f55cc406dafe4531e1f76e91961556eb418e8d6e498a84941c6f1b0b61 to 20d65f6ef6ac8d9e63b182763014565f3a818a5052b7b10f4070b07a5b257305 in the copy.
+
+~~~text
+python -m sglang.launch_server --model-path IQ3_S --tokenizer-path BASE --load-format gguf --quantization gguf --reasoning-parser muse --tool-call-parser muse --mem-fraction-static 0.88 --max-running-requests 1 --context-length 4096 --chunked-prefill-size 256 --attention-backend triton --disable-decode-cuda-graph --host localhost --port PORT
 ~~~
