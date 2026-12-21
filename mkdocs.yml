@@ -59,6 +59,7 @@ nav:
   - Lean harness: lean-harness.md
   - Screening: screening.md
   - Benchmarks: configuration-comparison.md
+  - Ampere lab: ampere-glimmer.md
   - Research archive:
       - Archive overview: archive.md
       - Optimization matrix: matrix.md

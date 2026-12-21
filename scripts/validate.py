@@ -78,12 +78,12 @@ def files():
    if not allowed(rel):raise ValueError('File not on public allowlist: '+str(rel))
    result.append(p)
  return sorted(result)
-def manifest():return {str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in files() if p.name!='publication-manifest.json'}
+def manifest():return {p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in files() if p.name!='publication-manifest.json'}
 def validate(check_manifest=True):
  errors=[]
  if sum(p.stat().st_size for p in files())>64*1024**2:errors.append('Public metadata tree exceeds 64 MiB budget')
  for p in files():
-  rel=str(p.relative_to(ROOT))
+  rel=p.relative_to(ROOT).as_posix()
   # Append-only archival JSON grows independently of the bounded browser bundle.
   limit=12*1024**2 if rel in {'data/audit-excerpts.json','data/configuration-history.json'} else 3*1024**2
   if p.stat().st_size>limit:errors.append(rel+': exceeds per-file export limit')
