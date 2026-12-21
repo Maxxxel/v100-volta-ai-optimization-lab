@@ -85,6 +85,8 @@ The chart shows up to six runs with all three checks correct. Bars show absolute
 | i3-ref | 3 | 4.74 | 2117 | 574.1 | 110.9 | 479.5 | 0.542 | 15247 | 29533 | 229/420 |
 | i3-ub128 | 3 | 4.85 | 2221 | 547.9 | 111.1 | 491.4 | 0.529 | 15139 | 29496 | 229/420 |
 | i3-ub512 | 3 | 4.69 | 2067 | 586.5 | 110.4 | 472.6 | 0.55 | 15505 | 29559 | 229/420 |
+| i4-d15-a | 3 | 8.86 | 3098 | 375.3 | 48.4 | 654.9 | 0.388 | 15402 | 16400 | 227/360 |
+| i4-fit-a | 3 | 12.31 | 1847 | 666.2 | 24.7 | 1356.9 | 0.187 | 14584 | 15405 | – |
 | mix36-a | 3 | 4.72 | 2136 | 570.0 | 111.4 | 480.9 | 0.537 | 12989 | 19462 | 230/375 |
 | p3-h4k | 3 | 5.5 | 2790 | 464.6 | 102.8 | 514.5 | 0.505 | 15180 | 32145 | 229/420 |
 | p3-head-only | 3 | 11.75 | 2938 | 492.5 | 29.2 | 821.7 | 0.316 | 15222 | 32287 | 229/420 |
@@ -154,6 +156,8 @@ For d > 0 append `--spec-type draft-dflash2 --spec-draft-model DRAFT --spec-draf
 - **i3-ref** `{"d": 15, "m": "-IQ3_S"}`
 - **i3-ub128** `{"d": 15, "m": "-IQ3_S", "ub": 128}`
 - **i3-ub512** `{"d": 15, "m": "-IQ3_S", "ub": 512}`
+- **i4-d15-a** `{"ctx": 4096, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ4_XS", "reserve": 2176, "v": "q4_0"}`
+- **i4-fit-a** `{"ctx": 4096, "d": 0, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ4_XS", "reserve": 768, "v": "q4_0"}`
 - **mix36-a** `{"ctx": 32768, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-Lab-Mix36", "v": "q4_0"}`
 - **p3-h4k** `{"ctx": 4096, "d": 15, "m": "-IQ3_S"}`
 - **p3-head-only** `{"d": 15, "extra": ["-ot", "^output\\.weight$=CPU"], "m": "-IQ3_S"}`
@@ -220,8 +224,19 @@ OpenClaw 2026.12.16 agent exec used an isolated state directory, a synthetic wor
 | Profile | CLI exact | Reads | CLI s | Checkpoint exact | Steps | Idle | Worker s | Total J | VRAM MiB |
 |---|---|---:|---:|---|---:|---|---:|---:|---:|
 | oc-i3-b | True | 1 | 36.02 | True | 3 | True | 13.35 | 3327 | 14961 |
+| oc-i3-long | True | 1 | 30.81 | True | 3 | True | 14.08 | 3206 | 14114 |
+| oc-qwen-long | True | 1 | 23.16 | False | 5 | True | 2.51 | 1138 | 14910 |
 
 oc-i3-b used IQ3_S at 32K with Q8_0 keys, Q4_0 values and DFlash-2 Q4_0 at 15. The worker used an hour deadline, six steps and a 1,300-token per-step budget. The clock advanced between scheduled stages. This is a process restart test, not a laptop reboot.
+
+The two long profiles use the same IQ3_S 32K settings and the Qwen4 96K reference, respectively. Qwen recovered the correct code as its draft but returned no valid review verdict in three attempts. The worker blocked the job. The read-only CLI chain succeeded independently. The total GPU energy in the first table covers the single read and the two worker invocations. The extended chain is measured separately.
+
+The extended CLI run follows a linked list of files and returns all values in traversal order. Timings include CLI startup.
+
+| Profile | Exact with correct read count | Expected | Calls | s | GPU J | VRAM MiB |
+|---|---|---:|---:|---:|---:|---:|
+| oc-i3-long | True | 8 | 8 | 28.12 | 1431 | 14112 |
+| oc-qwen-long | True | 8 | 8 | 26.28 | 1267 | 14910 |
 
 ## Internal coding and multi-turn checks
 
@@ -234,6 +249,7 @@ Two Python tasks compare syntax trees to a short list of permitted answers. Equi
 | agent-mix36-a | Y / Y / Y / 6 of 6 | 13.01 | 409 | 442.2 | 91.3 | 1412.5 | 0.594 | 19847 | 12995 | 727/1545 |
 | agent-qwen-a | N / Y / N / 6 of 6 | 6.92 | 327 | 165.4 | 158.5 | 528.9 | 0.794 | 26358 | 14816 | 256/316 |
 | agent-rco-a | Y / Y / Y / 6 of 6 | 12.26 | 399 | 447.4 | 100.4 | 1316.2 | 0.644 | 19256 | 12337 | 741/1470 |
+| agent-i4-fit-a | Y / Y / Y / 6 of 6 | 36.03 | 380 | 524.2 | 24.5 | 4115.5 | 0.197 | 15420 | 14598 | – |
 
 ## Context occupancy and prefix reuse
 
@@ -241,6 +257,8 @@ Three seeded keys near 8%, 50% and 92% of the actual prompt. A second request re
 
 | Run | Input tokens · exact · reused | s | TTFT ms | Input t/s | Decode t/s | GPU J | tok/J | RAM MiB | VRAM MiB | Draft |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| ctx-128 near131072 | 130630 · True · 0 | 236.88 | 234542 | 557.7 | 45.5 | 27056.4 | 0.004 | 16101 | 14616 | 89/345 |
+| ctx-128 prefix131072 | 130642 · True · 130627 | 2.32 | 514 | 62.7 | 62.1 | 250.1 | 0.476 | 14410 | 14616 | 100/270 |
 | ctx-16 near16384 | 15986 · True · 0 | 24.32 | 22795 | 706.8 | 66.0 | 2732.3 | 0.04 | 14567 | 14005 | 89/285 |
 | ctx-16 prefix16384 | 15998 · True · 15983 | 1.61 | 327 | 82.8 | 74.3 | 175.9 | 0.58 | 14849 | 14029 | 85/240 |
 | ctx-32 near32768 | 32340 · True · 0 | 49.45 | 48107 | 675.0 | 71.8 | 5602.2 | 0.019 | 16844 | 14090 | 89/240 |
@@ -262,6 +280,14 @@ Three synthetic 448×336 PNG inputs test color, OCR and counting. Exact text, 38
 | vision-i3-cpu-a | 3/3 | 43.78 | 13757 | 19.1 | 68.0 | 1718.9 | 0.106 | 26992 | 13855 | 147/480 |
 | vision-i3-gpu-a | 3/3 | 10.9 | 802 | 343.8 | 21.3 | 1190.0 | 0.153 | 13220 | 13985 | – |
 
+## Established vision subset
+
+[MMMU-Pro](https://huggingface.co/datasets/MMMU/MMMU_Pro/tree/0d7426df4ccb3d8704a992fe6850abee7c262127) standard (10 options), all 60 Design tasks in file order. Original single images, zero shot, 512 tokens, exact option letter. Only this subject is scored. No comparison to the full Meta evaluation.
+
+| Run | Design | s | TTFT ms | Input t/s | Decode t/s | GPU J | tok/J | RAM MiB | VRAM MiB | Draft |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| mmmu-design-i3-gpu | 43/60 | 519.23 | 1208 | 404.2 | 19.7 | 59178.0 | 0.144 | 15613 | 14130 | – |
+
 ## Parser diagnostics
 
 Four replays compare streamed fragments, ordinary responses and recipients from a raw templated completion. Different token sequences can change the recipient list. These diagnostic replays never enter the score.
@@ -280,15 +306,55 @@ Four replays compare streamed fragments, ordinary responses and recipients from 
 - **agent-mix36-a** `{"ctx": 32768, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-Lab-Mix36", "v": "q4_0"}`
 - **agent-qwen-a** `{"m": "qwen"}`
 - **agent-rco-a** `{"ctx": 32768, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S_RCO", "v": "q4_0"}`
+- **ctx-128** `{"ctx": 131072, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **ctx-16** `{"ctx": 16384, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **ctx-32** `{"ctx": 32768, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **ctx-4** `{"ctx": 4096, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **ctx-64** `{"ctx": 65536, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **ctx-8** `{"ctx": 8192, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
+- **mmmu-design-i3-gpu** `{"ctx": 8192, "d": 0, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0", "vision": "mmproj-Muse-Glimmer-1.5-30B-INT4"}`
 - **parse-i3-a** `{"d": 15, "m": "-IQ3_S"}`
 - **vision-i2-gpu-a** `{"ctx": 8192, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ2_M", "v": "q4_0", "vision": "mmproj-Muse-Glimmer-1.5-30B-INT4"}`
 - **vision-i3-cpu-a** `{"ctx": 8192, "d": 15, "extra": ["--load-mode", "dio", "--no-mmproj-offload"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0", "vision": "mmproj-Muse-Glimmer-1.5-30B-INT4"}`
 - **vision-i3-gpu-a** `{"ctx": 8192, "d": 0, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0", "vision": "mmproj-Muse-Glimmer-1.5-30B-INT4"}`
+- **agent-i4-d15-a** `{"ctx": 4096, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ4_XS", "reserve": 2176, "v": "q4_0"}`
+- **agent-i4-fit-a** `{"ctx": 4096, "d": 0, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ4_XS", "reserve": 768, "v": "q4_0"}`
+
+## Selected device allocations
+
+Sizes are the buffers listed during loading in MiB, summed across target and draft. GPU layer counts include the output head. Host model buffers include CPU-mapped or pinned tables. A tensor override can move individual tensors without changing the layer count. KV figures are allocated CUDA buffers. Encoder, compute workspace, desktop and driver memory make the device-wide peak a different quantity. The fallback column records an explicit warning about conversion to FP16. A missing warning alone does not establish a kernel hit.
+
+| Profile | GPU layers | CUDA weights | Host weights | GPU KV | Vector fallback | Initial GPU | Peak GPU |
+|---|---|---:|---:|---:|---|---:|---:|
+| ctx-128 | 53/53 + 6/6 | 12868.54 | 551.09 | 756.68 | False | 228 | 14616.0 |
+| ctx-16 | 53/53 + 6/6 | 12868.54 | 551.09 | 165.18 | False | 211 | 14028.6 |
+| ctx-32 | 53/53 + 6/6 | 12868.54 | 551.09 | 249.68 | False | 254 | 14089.9 |
+| ctx-4 | 53/53 + 6/6 | 12868.54 | 551.09 | 101.8 | False | 234 | 13947.8 |
+| ctx-64 | 53/53 + 6/6 | 12868.54 | 551.09 | 418.68 | False | 228 | 14260.0 |
+| ctx-8 | 53/53 + 6/6 | 12868.54 | 551.09 | 122.93 | False | 234 | 13947.0 |
+| dio-32-a | 53/53 + 6/6 | 12868.54 | 551.09 | 249.68 | True | 127 | 13988.4 |
+| i4-d15-a | 49/53 + 6/6 | 14325.7 | 1663.46 | 97.44 | True | 228 | 15416.0 |
+| i4-fit-a | 53/53 | 13819.57 | 681.34 | 56.8 | True | 228 | 14598.0 |
+| mix36-a | 53/53 + 6/6 | 11870.38 | 551.09 | 249.68 | True | 126 | 12994.7 |
+| p4-q8draft | 50/53 + 6/6 | 13594.39 | 1146.95 | 230.0 | False | 1100 | 15661.4 |
+| p4-qad-reserve | 43/53 + 6/6 | 13412.92 | 3318.38 | 91.23 | True | 1100 | 15369.4 |
+| p4-qkdraft | 53/53 + 6/6 | 13164.53 | 551.09 | 122.93 | True | 1100 | 15129.4 |
+| vision-i2-gpu-a | 53/53 + 6/6 | 10313.72 | 551.09 | 122.93 | True | 126 | 13221.4 |
+| vision-i3-cpu-a | 53/53 + 6/6 | 12868.54 | 551.09 | 122.93 | True | 126 | 13855.4 |
+| vision-i3-gpu-a | 53/53 | 11380.3 | 551.09 | 77.93 | True | 126 | 13985.4 |
+
+## Prior laptop results
+
+The project archive contains the same four short exact checks, tool and chain probes, and the 20-row invoice twice. Only the two low-reasoning rows use the same explicit effort as the current short suite. These data come from older processes with different warm-up and memory states. They do not enter any new averages.
+
+| Original local record | Exact | Tool and chain | s | Decode t/s | Invoice rows | Invoice times |
+|---|---:|---|---:|---:|---|---|
+| Qwen4 default effort | 2/4 | Both passed | 4.94 | 179.83 | 40/40 | 1.84 and 1.28 s |
+| Qwen4 low | 3/4 | Both passed | 8.28 | 147.19 | 40/40 | 2.85 and 1.94 s |
+| Qwen4 low plain | 3/4 | Both passed | 6.06 | 131.43 | 40/40 | 3.27 and 2.80 s |
+
+A higher decode rate did not always reduce the time needed to finish the short suite. The new comparison therefore records wall time, token counts, native tool outcomes, repeated structured output and energy independently.
+
 
 ## Interpretation and limitations
 
