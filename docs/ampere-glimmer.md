@@ -307,6 +307,7 @@ Two Python tasks compare syntax trees to a short list of permitted answers. Equi
 | agent-i4-fit-a | Y / Y / Y / 6 of 6 | 36.03 | 380 | 524.2 | 24.5 | 4115.5 | 0.197 | 15420 | 14598 | – |
 | agent-q3km-d0 | Y / Y / Y / 6 of 6 | 36.76 | 388 | 465.3 | 23.6 | 4201.2 | 0.189 | 17354 | 13264 | – |
 | agent-q3km-d15 | Y / Y / Y / 6 of 6 | 10.57 | 359 | 445.2 | 110.3 | 1183.8 | 0.673 | 15761 | 15062 | 688/1515 |
+| agent-sgl-i3-b | Y / Y / Y / 6 of 6 | 70.29 | 745 | – | – | 7944.0 | 0.105 | 18293 | 15087 | – |
 
 ## Context occupancy and prefix reuse
 
@@ -383,7 +384,15 @@ Three synthetic 448×336 PNG inputs test color, OCR and counting. Exact text, 38
 
 | Run | Design | s | TTFT ms | Input t/s | Decode t/s | GPU J | tok/J | RAM MiB | VRAM MiB | Draft |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| mmmu-design-i3-d15 | 44/60 | 309.73 | 1182 | 389.0 | 38.3 | 34998.1 | 0.241 | 17977 | 15819 | 5698/40026 |
 | mmmu-design-i3-gpu | 43/60 | 519.23 | 1208 | 404.2 | 19.7 | 59178.0 | 0.144 | 15613 | 14130 | – |
+
+The second profile adds the Q4_0 assistant at 15, changes the microbatch from 256 to 128 and reserves 1,728 MiB. It reduces summed time by 40.3% and GPU energy by 40.9%. The original alone passed 2 tasks. The second alone passed 3. Exact paired p = 1.0000.
+
+| Profile | At limit | Output tokens | Reasoning | Peak °C | Thermal samples |
+|---|---:|---:|---:|---:|---:|
+| mmmu-design-i3-gpu | 1 | 8519 | 7865 | 86 | 0 |
+| mmmu-design-i3-d15 | 1 | 8427 | 7774 | 80 | 0 |
 
 ## Parser diagnostics
 
@@ -414,6 +423,7 @@ Four replays compare streamed fragments, ordinary responses and recipients from 
 - **ctx-4** `{"ctx": 4096, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **ctx-64** `{"ctx": 65536, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **ctx-8** `{"ctx": 8192, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
+- **mmmu-design-i3-d15** `{"ctx": 8192, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "reserve": 1728, "ub": 128, "v": "q4_0", "vision": "mmproj-Muse-Glimmer-1.5-30B-INT4"}`
 - **mmmu-design-i3-gpu** `{"ctx": 8192, "d": 0, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0", "vision": "mmproj-Muse-Glimmer-1.5-30B-INT4"}`
 - **parse-i3-a** `{"d": 15, "m": "-IQ3_S"}`
 - **vision-i2-gpu-a** `{"ctx": 8192, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ2_M", "v": "q4_0", "vision": "mmproj-Muse-Glimmer-1.5-30B-INT4"}`
@@ -659,3 +669,5 @@ SGLang 1.0.1 in an isolated Linux environment used PyTorch 2.15.0+cu132. It warn
 ~~~text
 python -m sglang.launch_server --model-path IQ3_S --tokenizer-path BASE --load-format gguf --quantization gguf --reasoning-parser muse --tool-call-parser muse --mem-fraction-static 0.88 --max-running-requests 1 --context-length 4096 --chunked-prefill-size 256 --attention-backend triton --disable-decode-cuda-graph --host localhost --port PORT
 ~~~
+
+The patched loader completed all three short responses in 41.09 s, then all nine internal steps in 70.29 s and 7,944 GPU J. Capture of the prefill graph took 68.24 s and 1.08 GiB before requests. The first request included additional Triton compilation. The repeated 110-token JSON requests took 8.72 and 8.60 s. The auxiliary tokenizer endpoint returned HTTP 400 for the llama.cpp-style body. The streaming API reported token counts including reasoning. No per-phase timing was inferred from the missing counters.
