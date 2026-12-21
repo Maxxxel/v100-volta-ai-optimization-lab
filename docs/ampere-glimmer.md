@@ -97,6 +97,10 @@ The chart shows up to six runs with all three checks correct. Bars show absolute
 | reason-high | 0 | 9.73 | 2159 | 564.5 | 69.7 | 1050.3 | 0.486 | 13991 | 19454 | 418/1187 |
 | reason-medium | 0 | 10.03 | 2157 | 567.1 | 67.2 | 1076.9 | 0.474 | 13987 | 19327 | 415/1356 |
 | reason-xhigh | 0 | 9.0 | 2162 | 567.4 | 77.5 | 968.7 | 0.526 | 13987 | 19519 | 427/1089 |
+| turbo-blas | 3 | 6.83 | 4148 | 288.5 | 125.4 | 699.2 | 0.372 | 14161 | 30284 | 229/420 |
+| turbo-hybrid | 3 | 6.59 | 4102 | 303.0 | 124.6 | 672.2 | 0.387 | 14161 | 30051 | 229/420 |
+| turbo-qad | 3 | 16.28 | 7231 | 164.7 | 31.9 | 794.1 | 0.322 | 13264 | 31895 | 232/315 |
+| turbo-w8 | 3 | 4.64 | 2144 | 553.6 | 124.5 | 450.0 | 0.578 | 13893 | 30047 | 229/420 |
 | w2-128k | 3 | 5.35 | 2749 | 449.8 | 112.7 | 500.8 | 0.521 | 15760 | 30427 | 231/405 |
 | w2-32k | 3 | 4.72 | 2125 | 570.9 | 111.9 | 476.1 | 0.548 | 15297 | 30617 | 231/405 |
 | w2-64k | 3 | 4.64 | 2103 | 573.9 | 115.3 | 468.6 | 0.557 | 15467 | 30381 | 231/405 |
@@ -162,6 +166,10 @@ For d > 0 append `--spec-type draft-dflash2 --spec-draft-model DRAFT --spec-draf
 - **reason-high** `{"ctx": 32768, "d": 15, "effort": "high", "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **reason-medium** `{"ctx": 32768, "d": 15, "effort": "medium", "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **reason-xhigh** `{"ctx": 32768, "d": 15, "effort": "xhigh", "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
+- **turbo-blas** `{"blas": 1, "ctx": 4096, "d": 15, "engine": "turbo", "iq3": true, "ngl": 99, "port": 9950}`
+- **turbo-hybrid** `{"blas": 64, "ctx": 4096, "d": 15, "engine": "turbo", "iq3": true, "ngl": 99, "port": 9951}`
+- **turbo-qad** `{"ctx": 4096, "d": 15, "engine": "turbo", "iq3": false, "ngl": 43, "port": 9953}`
+- **turbo-w8** `{"ctx": 4096, "d": 15, "engine": "turbo", "iq3": true, "ngl": 99, "port": 9952, "w8": 1}`
 - **w2-128k** `{"ctx": 131072, "d": 15, "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **w2-32k** `{"ctx": 32768, "d": 15, "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **w2-64k** `{"ctx": 65536, "d": 15, "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
@@ -203,6 +211,8 @@ Qwen4-35B-A3B Uncensored SC117 IQ2_S 96K, local Strata 0.1.81 fb649f5f43bb CUDA 
 
 The first no-mmap probe failed at argument parsing. Build b13571 uses --load-mode none. Only completed screens appear above. [Earlier Volta controls](matrix.md) motivated microbatch, prefix, draft and power checks. NVML reports unsupported power management on this laptop. No voltage changes were made.
 
+
+
 ## OpenClaw and checkpoint verification
 
 OpenClaw 2026.12.16 agent exec used an isolated state directory, a synthetic workspace, an allowlist limited to read and the local OpenAI chat endpoint. The desktop launcher initially failed a security-helper check. The same version installed from npm in the laboratory used an isolated environment. The separate project worker test used the existing local plugin code. One Node process planned the task and exited. A new Node process reopened the checkpoint, advanced the remaining stages and called the scheduler once more after completion. No production gateway or external channel was used.
@@ -225,6 +235,33 @@ Two Python tasks compare syntax trees to a short list of permitted answers. Equi
 | agent-qwen-a | N / Y / N / 6 of 6 | 6.92 | 327 | 165.4 | 158.5 | 528.9 | 0.794 | 26358 | 14816 | 256/316 |
 | agent-rco-a | Y / Y / Y / 6 of 6 | 12.26 | 399 | 447.4 | 100.4 | 1316.2 | 0.644 | 19256 | 12337 | 741/1470 |
 
+## Context occupancy and prefix reuse
+
+Three seeded keys near 8%, 50% and 92% of the actual prompt. A second request reverses the order. The server reports cached prefix tokens. The first request checks the actual token count against the declared window. One pass is a retrieval probe.
+
+| Run | Input tokens · exact · reused | s | TTFT ms | Input t/s | Decode t/s | GPU J | tok/J | RAM MiB | VRAM MiB | Draft |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| ctx-16 near16384 | 15986 · True · 0 | 24.32 | 22795 | 706.8 | 66.0 | 2732.3 | 0.04 | 14567 | 14005 | 89/285 |
+| ctx-16 prefix16384 | 15998 · True · 15983 | 1.61 | 327 | 82.8 | 74.3 | 175.9 | 0.58 | 14849 | 14029 | 85/240 |
+| ctx-32 near32768 | 32340 · True · 0 | 49.45 | 48107 | 675.0 | 71.8 | 5602.2 | 0.019 | 16844 | 14090 | 89/240 |
+| ctx-32 prefix32768 | 32352 · True · 32337 | 1.68 | 346 | 78.7 | 86.2 | 185.7 | 0.663 | 16682 | 14090 | 106/240 |
+| ctx-4 near4096 | 3759 · True · 0 | 6.37 | 5470 | 706.9 | 98.7 | 675.6 | 0.151 | 14663 | 13948 | 89/180 |
+| ctx-4 prefix4096 | 3771 · True · 3756 | 1.1 | 279 | 87.1 | 111.4 | 121.2 | 0.833 | 14807 | 13948 | 89/165 |
+| ctx-64 near65536 | 65100 · True · 0 | 106.02 | 103384 | 631.2 | 50.5 | 12089.6 | 0.012 | 16536 | 14260 | 110/435 |
+| ctx-64 prefix65536 | 65112 · True · 65097 | 1.91 | 396 | 75.1 | 71.6 | 189.9 | 0.606 | 15085 | 14260 | 97/255 |
+| ctx-8 near8192 | 7887 · True · 0 | 12.21 | 11209 | 714.7 | 90.6 | 1343.9 | 0.076 | 14311 | 13947 | 88/195 |
+| ctx-8 prefix8192 | 7899 · True · 7884 | 1.46 | 289 | 85.7 | 93.9 | 162.5 | 0.726 | 14320 | 13947 | 102/225 |
+
+## Separate vision screen
+
+Three synthetic 448×336 PNG inputs test color, OCR and counting. Exact text, 384-token budget.
+
+| Run | Hits | s | TTFT ms | Input t/s | Decode t/s | GPU J | tok/J | RAM MiB | VRAM MiB | Draft |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| vision-i2-gpu-a | 3/3 | 6.11 | 784 | 322.6 | 53.1 | 618.0 | 0.311 | 14752 | 13221 | 150/585 |
+| vision-i3-cpu-a | 3/3 | 43.78 | 13757 | 19.1 | 68.0 | 1718.9 | 0.106 | 26992 | 13855 | 147/480 |
+| vision-i3-gpu-a | 3/3 | 10.9 | 802 | 343.8 | 21.3 | 1190.0 | 0.153 | 13220 | 13985 | – |
+
 ## Parser diagnostics
 
 Four replays compare streamed fragments, ordinary responses and recipients from a raw templated completion. Different token sequences can change the recipient list. These diagnostic replays never enter the score.
@@ -243,7 +280,15 @@ Four replays compare streamed fragments, ordinary responses and recipients from 
 - **agent-mix36-a** `{"ctx": 32768, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-Lab-Mix36", "v": "q4_0"}`
 - **agent-qwen-a** `{"m": "qwen"}`
 - **agent-rco-a** `{"ctx": 32768, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S_RCO", "v": "q4_0"}`
+- **ctx-16** `{"ctx": 16384, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
+- **ctx-32** `{"ctx": 32768, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
+- **ctx-4** `{"ctx": 4096, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
+- **ctx-64** `{"ctx": 65536, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
+- **ctx-8** `{"ctx": 8192, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **parse-i3-a** `{"d": 15, "m": "-IQ3_S"}`
+- **vision-i2-gpu-a** `{"ctx": 8192, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ2_M", "v": "q4_0", "vision": "mmproj-Muse-Glimmer-1.5-30B-INT4"}`
+- **vision-i3-cpu-a** `{"ctx": 8192, "d": 15, "extra": ["--load-mode", "dio", "--no-mmproj-offload"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0", "vision": "mmproj-Muse-Glimmer-1.5-30B-INT4"}`
+- **vision-i3-gpu-a** `{"ctx": 8192, "d": 0, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0", "vision": "mmproj-Muse-Glimmer-1.5-30B-INT4"}`
 
 ## Interpretation and limitations
 
@@ -315,8 +360,12 @@ The first turbo-chain attempt stopped at the BF16 check in ggml_dflash2_lattice.
 
 | Build run | Tree rows | BLAS from | W8 | SM86 branch | Fallback hit | Replies |
 |---|---:|---:|---:|---|---|---:|
+| turbo-blas | 0 | 1 | 0 | True | True | 3 |
 | turbo-chain | 0 | 0 | 0 | False | False | 0 |
+| turbo-hybrid | 0 | 64 | 0 | True | True | 3 |
+| turbo-qad | 0 | 0 | 0 | True | False | 3 |
 | turbo-tree | 32 | 0 | 0 | False | False | 0 |
+| turbo-w8 | 0 | 0 | 1 | True | False | 3 |
 
 ### Additional tensor maps
 
@@ -336,3 +385,21 @@ The first turbo-chain attempt stopped at the BF16 check in ggml_dflash2_lattice.
 The names in the tensor map table are revision links. The original model hashes refer to the full files on the hub. Header-only probes never count as benchmark results.
 
 The parser replay found the same ordered tool names in all three paths for the four sampled tasks. On three missed tasks the raw generations already omitted required calls. These cases do not implicate the streaming client. No extrapolation to all errors is made.
+
+## Additional SM86-specific tests
+
+The Turbo W8 environment switch changes the number of attention rows scheduled per CUDA block. [The patch](https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/patches/glimmer-w8-attn.patch) requires at least 120 batches of 64 cache rows, a row count divisible by eight and a group product of at least 480. The 4K run cannot establish a W8 gain. In the 4K screen the default dispatch with this switch completed in 4.64 s. The two forced fallbacks took 6.83 and 6.59 s. All three accepted 229 of 420 draft proposals. The hybrid threshold is 64. Multi-process cold loading from Windows-mounted files in WSL took over 100 seconds for the IQ3_S target with its draft.
+
+~~~text
+LAB_BLAS_FROM=0 GLIMMER_ATTN_W8=0 llama-server -m TARGET -ngl 99 -fa on -np 1 -c 4096 -ctk q8_0 -ctv q8_0 -b 256 -ub 128 -t 8 --alias Glimmer15 --jinja --offline --no-webui --reasoning-effort low --host localhost --port PORT --cors-origins http://localhost:PORT --model-draft META_Q4_K_ASSISTANT -ngld 99 --spec-type draft-dflash --spec-draft-n-max 15 --fit off
+~~~
+
+For the QAD trial use the Meta Q4_K target, 43 GPU layers and omit the final fit override. Tree mode sets SPEC_TREE_N=32 and SPEC_TREE_GROW=0.01,0.5,0.8. The 16K comparison includes the same 3-key retrieval in a separate table after the short screen.
+
+The [SM86-only Strata fork](https://github.com/alesha-pro/Strata/tree/84fd12599a69a70150abb900c2189dd50ba0ccfb/engine/src/glimmer15) was compiled under WSL with CUDA 13.2.86, GCC 11.4 and CMake in Release mode. The upstream request and layout tests passed. A second build replaces only the input embedding allocation with mapped pinned host memory. Packing, vocabulary and all arithmetic are unchanged. The two SHA-256 digests are 83e1c1e36fcbd97ab71e885f3febf98a686805086ecede4953f8d635318d2815 and 091bbd60126e28b50ca99cf9eb8e2d67d524ab8ed8a3ba6113ec2ae54ed142d7. Only completed inference screens enter the results table.
+
+~~~text
+GLIMMER_PREFILL=128 GLIMMER_PROPOSAL=3 glimmer_runner MODEL_ROOT --serve-stdio --gpus 1 --capacity 4096
+~~~
+
+The [packed target](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-INT4/tree/a40eef960bfbb0afd41ced4ba1fc168f46d968bf) and [assistant](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-INT4-assistant/tree/1966a87abdb368b106ae19d1382667ecf6d0b928) match the twelve sizes and digests in the engine's source manifest. The test does not enable a control vector. The AtomicChat trials use their own integrated edit.
