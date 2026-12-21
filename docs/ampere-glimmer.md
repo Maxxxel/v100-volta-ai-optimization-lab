@@ -88,6 +88,9 @@ The chart shows up to six runs with all three checks correct. Bars show absolute
 | i4-d15-a | 3 | 8.86 | 3098 | 375.3 | 48.4 | 654.9 | 0.388 | 15402 | 16400 | 227/360 |
 | i4-fit-a | 3 | 12.31 | 1847 | 666.2 | 24.7 | 1356.9 | 0.187 | 14584 | 15405 | – |
 | mix36-a | 3 | 4.72 | 2136 | 570.0 | 111.4 | 480.9 | 0.537 | 12989 | 19462 | 230/375 |
+| muse10562-i4 | 0 | 178.88 | 19486 | 64.4 | 3.2 | 20131.9 | 0.025 | 15439 | 30646 | – |
+| muse10562-q3-d0 | 3 · thermal stop | 316.47 | 6884 | 158.8 | 0.8 | 36224.9 | 0.007 | 14205 | 29306 | – |
+| muse10562-q3-d15 | 3 | 80.29 | 7933 | 165.0 | 3.7 | 8738.3 | 0.03 | 14822 | 28465 | 227/465 |
 | p3-h4k | 3 | 5.5 | 2790 | 464.6 | 102.8 | 514.5 | 0.505 | 15180 | 32145 | 229/420 |
 | p3-head-only | 3 | 11.75 | 2938 | 492.5 | 29.2 | 821.7 | 0.316 | 15222 | 32287 | 229/420 |
 | p3-iq2 | 3 | 5.01 | 2208 | 572.9 | 98.0 | 500.8 | 0.515 | 12385 | 24798 | 229/390 |
@@ -95,14 +98,20 @@ The chart shows up to six runs with all three checks correct. Bars show absolute
 | p4-qkdraft | 3 | 4.48 | 2134 | 569.4 | 126.4 | 454.0 | 0.575 | 15129 | 28040 | 234/360 |
 | poly897-w1 | 3 | 14.37 | 3026 | 414.8 | 23.6 | 1563.1 | 0.164 | 15034 | 31742 | – |
 | poly897-w8 | 3 | 13.42 | 2840 | 437.1 | 25.4 | 1465.1 | 0.175 | 15112 | 31743 | 34/51 |
+| q3km-d0 | 3 | 13.32 | 2137 | 587.6 | 23.8 | 1473.4 | 0.177 | 13271 | 17592 | – |
+| q3km-d15 | 3 | 4.21 | 2196 | 573.4 | 142.3 | 423.4 | 0.616 | 15044 | 15379 | 234/360 |
 | Qwen4-official-a | 3 | 2.77 | 988 | 1445.0 | 195.8 | 237.3 | 1.239 | 16060 | 20302 | 184/209 |
 | reason-high | 0 | 9.73 | 2159 | 564.5 | 69.7 | 1050.3 | 0.486 | 13991 | 19454 | 418/1187 |
 | reason-medium | 0 | 10.03 | 2157 | 567.1 | 67.2 | 1076.9 | 0.474 | 13987 | 19327 | 415/1356 |
 | reason-xhigh | 0 | 9.0 | 2162 | 567.4 | 77.5 | 968.7 | 0.526 | 13987 | 19519 | 427/1089 |
+| strata10460-d0-b | 3 | 15.87 | 2707 | 419.1 | 20.4 | 1749.7 | 0.149 | 13218 | 16831 | – |
 | turbo-blas | 3 | 6.83 | 4148 | 288.5 | 125.4 | 699.2 | 0.372 | 14161 | 30284 | 229/420 |
+| turbo-chain-b | 3 | 4.61 | 2162 | 553.0 | 125.3 | 460.7 | 0.564 | 14105 | 30110 | 229/420 |
 | turbo-hybrid | 3 | 6.59 | 4102 | 303.0 | 124.6 | 672.2 | 0.387 | 14161 | 30051 | 229/420 |
 | turbo-qad | 3 | 16.28 | 7231 | 164.7 | 31.9 | 794.1 | 0.322 | 13264 | 31895 | 232/315 |
+| turbo-tree-b | 3 | 4.49 | 2184 | 558.1 | 132.3 | 444.6 | 0.585 | 14110 | 28844 | 231/390 |
 | turbo-w8 | 3 | 4.64 | 2144 | 553.6 | 124.5 | 450.0 | 0.578 | 13893 | 30047 | 229/420 |
+| turbo-wide-b | 3 | 4.58 | 2144 | 555.8 | 126.5 | 450.9 | 0.577 | 14102 | 28320 | 229/420 |
 | w2-128k | 3 | 5.35 | 2749 | 449.8 | 112.7 | 500.8 | 0.521 | 15760 | 30427 | 231/405 |
 | w2-32k | 3 | 4.72 | 2125 | 570.9 | 111.9 | 476.1 | 0.548 | 15297 | 30617 | 231/405 |
 | w2-64k | 3 | 4.64 | 2103 | 573.9 | 115.3 | 468.6 | 0.557 | 15467 | 30381 | 231/405 |
@@ -159,6 +168,9 @@ For d > 0 append `--spec-type draft-dflash2 --spec-draft-model DRAFT --spec-draf
 - **i4-d15-a** `{"ctx": 4096, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ4_XS", "reserve": 2176, "v": "q4_0"}`
 - **i4-fit-a** `{"ctx": 4096, "d": 0, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ4_XS", "reserve": 768, "v": "q4_0"}`
 - **mix36-a** `{"ctx": 32768, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-Lab-Mix36", "v": "q4_0"}`
+- **muse10562-i4** `{"engine": "muse", "quant": "IQ4_XS"}`
+- **muse10562-q3-d0** `{"d": 0, "engine": "muse", "quant": "Q3_K_M"}`
+- **muse10562-q3-d15** `{"d": 15, "engine": "muse", "quant": "Q3_K_M"}`
 - **p3-h4k** `{"ctx": 4096, "d": 15, "m": "-IQ3_S"}`
 - **p3-head-only** `{"d": 15, "extra": ["-ot", "^output\\.weight$=CPU"], "m": "-IQ3_S"}`
 - **p3-iq2** `{"d": 15, "m": "-IQ2_M"}`
@@ -166,14 +178,20 @@ For d > 0 append `--spec-type draft-dflash2 --spec-draft-model DRAFT --spec-draf
 - **p4-qkdraft** `{"ctx": 8192, "d": 15, "draft": "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K", "k": "q8_0", "m": "-IQ3_S", "reserve": 2370, "v": "q4_0"}`
 - **poly897-w1** `{"engine": "poly", "window": 1}`
 - **poly897-w8** `{"engine": "poly", "window": 8}`
+- **q3km-d0** `{"ctx": 4096, "d": 0, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-Q3_K_M", "reserve": 768, "v": "q4_0"}`
+- **q3km-d15** `{"ctx": 4096, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-Q3_K_M", "reserve": 2176, "v": "q4_0"}`
 - **Qwen4-official-a** `{"m": "qwen", "sets": {"bfcl": 200, "global_facts": 100}}`
 - **reason-high** `{"ctx": 32768, "d": 15, "effort": "high", "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **reason-medium** `{"ctx": 32768, "d": 15, "effort": "medium", "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **reason-xhigh** `{"ctx": 32768, "d": 15, "effort": "xhigh", "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
+- **strata10460-d0-b** `{"d": 0, "engine": "strata"}`
 - **turbo-blas** `{"blas": 1, "ctx": 4096, "d": 15, "engine": "turbo", "iq3": true, "ngl": 99, "port": 9950}`
+- **turbo-chain-b** `{"ctx": 16384, "d": 15, "engine": "turbo", "iq3": true, "ngl": 99, "port": 9960, "tree": 0, "w8": 0}`
 - **turbo-hybrid** `{"blas": 64, "ctx": 4096, "d": 15, "engine": "turbo", "iq3": true, "ngl": 99, "port": 9951}`
 - **turbo-qad** `{"ctx": 4096, "d": 15, "engine": "turbo", "iq3": false, "ngl": 43, "port": 9953}`
+- **turbo-tree-b** `{"ctx": 16384, "d": 15, "engine": "turbo", "iq3": true, "ngl": 99, "port": 9961, "tree": 32, "w8": 0}`
 - **turbo-w8** `{"ctx": 4096, "d": 15, "engine": "turbo", "iq3": true, "ngl": 99, "port": 9952, "w8": 1}`
+- **turbo-wide-b** `{"ctx": 16384, "d": 15, "engine": "turbo", "iq3": true, "ngl": 99, "port": 9962, "tree": 0, "w8": 1}`
 - **w2-128k** `{"ctx": 131072, "d": 15, "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **w2-32k** `{"ctx": 32768, "d": 15, "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **w2-64k** `{"ctx": 65536, "d": 15, "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
@@ -249,7 +267,10 @@ Two Python tasks compare syntax trees to a short list of permitted answers. Equi
 | agent-mix36-a | Y / Y / Y / 6 of 6 | 13.01 | 409 | 442.2 | 91.3 | 1412.5 | 0.594 | 19847 | 12995 | 727/1545 |
 | agent-qwen-a | N / Y / N / 6 of 6 | 6.92 | 327 | 165.4 | 158.5 | 528.9 | 0.794 | 26358 | 14816 | 256/316 |
 | agent-rco-a | Y / Y / Y / 6 of 6 | 12.26 | 399 | 447.4 | 100.4 | 1316.2 | 0.644 | 19256 | 12337 | 741/1470 |
+| agent-i4-d15-a | Y / Y / Y / 6 of 6 | 23.98 | 739 | 251.8 | 39.9 | 1703.3 | 0.429 | 16655 | 15424 | 640/1230 |
 | agent-i4-fit-a | Y / Y / Y / 6 of 6 | 36.03 | 380 | 524.2 | 24.5 | 4115.5 | 0.197 | 15420 | 14598 | – |
+| agent-q3km-d0 | Y / Y / Y / 6 of 6 | 36.76 | 388 | 465.3 | 23.6 | 4201.2 | 0.189 | 17354 | 13264 | – |
+| agent-q3km-d15 | Y / Y / Y / 6 of 6 | 10.57 | 359 | 445.2 | 110.3 | 1183.8 | 0.673 | 15761 | 15062 | 688/1515 |
 
 ## Context occupancy and prefix reuse
 
@@ -269,6 +290,19 @@ Three seeded keys near 8%, 50% and 92% of the actual prompt. A second request re
 | ctx-64 prefix65536 | 65112 · True · 65097 | 1.91 | 396 | 75.1 | 71.6 | 189.9 | 0.606 | 15085 | 14260 | 97/255 |
 | ctx-8 near8192 | 7887 · True · 0 | 12.21 | 11209 | 714.7 | 90.6 | 1343.9 | 0.076 | 14311 | 13947 | 88/195 |
 | ctx-8 prefix8192 | 7899 · True · 7884 | 1.46 | 289 | 85.7 | 93.9 | 162.5 | 0.726 | 14320 | 13947 | 102/225 |
+| ctx-turbo-chain-b near16384 | 15986 · True · 145 | 24.57 | 23489 | 678.0 | 89.4 | 2795.6 | 0.037 | 30080 | 14105 | 88/225 |
+| ctx-turbo-chain-b prefix16384 | 15998 · True · 15983 | 1.58 | 416 | 49.6 | 97.6 | 167.8 | 0.721 | 29896 | 14102 | 104/240 |
+| ctx-turbo-wide-b near16384 | 15986 · True · 145 | 24.54 | 23462 | 679.6 | 89.7 | 2792.4 | 0.037 | 28495 | 14104 | 88/225 |
+| ctx-turbo-wide-b prefix16384 | 15998 · True · 15983 | 1.59 | 429 | 49.6 | 98.1 | 166.8 | 0.725 | 28651 | 14104 | 104/240 |
+
+## Small selection screen
+
+Four BFCL parallel_multiple tasks and six MMLU College Computer Science questions selected by Python Random(741), sequential samples without replacement from 200 and 100 items respectively. Sorted within each set. All requests use 512 generated tokens. These small samples only guide candidate selection. Overlap with BFCL is excluded from all official totals.
+
+| Run | BFCL / CS / length stops | s | TTFT ms | Input t/s | Decode t/s | GPU J | tok/J | RAM MiB | VRAM MiB | Draft |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| subset-i4-d15-a | 4 / 6 / 0 | 82.27 | 1066 | 362.0 | 26.0 | 5568.0 | 0.325 | 18034 | 15460 | 1490/4635 |
+| subset-q3km-d15 | 4 / 5 / 0 | 35.26 | 593 | 567.4 | 77.9 | 4000.6 | 0.527 | 15752 | 15062 | 1717/5700 |
 
 ## Separate vision screen
 
@@ -318,7 +352,13 @@ Four replays compare streamed fragments, ordinary responses and recipients from 
 - **vision-i3-cpu-a** `{"ctx": 8192, "d": 15, "extra": ["--load-mode", "dio", "--no-mmproj-offload"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0", "vision": "mmproj-Muse-Glimmer-1.5-30B-INT4"}`
 - **vision-i3-gpu-a** `{"ctx": 8192, "d": 0, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0", "vision": "mmproj-Muse-Glimmer-1.5-30B-INT4"}`
 - **agent-i4-d15-a** `{"ctx": 4096, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ4_XS", "reserve": 2176, "v": "q4_0"}`
+- **subset-i4-d15-a** `{"ctx": 4096, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ4_XS", "reserve": 2176, "v": "q4_0"}`
 - **agent-i4-fit-a** `{"ctx": 4096, "d": 0, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ4_XS", "reserve": 768, "v": "q4_0"}`
+- **agent-q3km-d0** `{"ctx": 4096, "d": 0, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-Q3_K_M", "reserve": 768, "v": "q4_0"}`
+- **agent-q3km-d15** `{"ctx": 4096, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-Q3_K_M", "reserve": 2176, "v": "q4_0"}`
+- **subset-q3km-d15** `{"ctx": 4096, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-Q3_K_M", "reserve": 2176, "v": "q4_0"}`
+- **ctx-turbo-chain-b** `{"ctx": 16384, "d": 15, "engine": "turbo", "iq3": true, "ngl": 99, "port": 9960, "tree": 0, "w8": 0}`
+- **ctx-turbo-wide-b** `{"ctx": 16384, "d": 15, "engine": "turbo", "iq3": true, "ngl": 99, "port": 9962, "tree": 0, "w8": 1}`
 
 ## Selected device allocations
 
@@ -333,12 +373,14 @@ Sizes are the buffers listed during loading in MiB, summed across target and dra
 | ctx-64 | 53/53 + 6/6 | 12868.54 | 551.09 | 418.68 | False | 228 | 14260.0 |
 | ctx-8 | 53/53 + 6/6 | 12868.54 | 551.09 | 122.93 | False | 234 | 13947.0 |
 | dio-32-a | 53/53 + 6/6 | 12868.54 | 551.09 | 249.68 | True | 127 | 13988.4 |
-| i4-d15-a | 49/53 + 6/6 | 14325.7 | 1663.46 | 97.44 | True | 228 | 15416.0 |
+| i4-d15-a | 49/53 + 6/6 | 14325.7 | 1663.46 | 97.44 | True | 228 | 15460.1 |
 | i4-fit-a | 53/53 | 13819.57 | 681.34 | 56.8 | True | 228 | 14598.0 |
 | mix36-a | 53/53 + 6/6 | 11870.38 | 551.09 | 249.68 | True | 126 | 12994.7 |
 | p4-q8draft | 50/53 + 6/6 | 13594.39 | 1146.95 | 230.0 | False | 1100 | 15661.4 |
 | p4-qad-reserve | 43/53 + 6/6 | 13412.92 | 3318.38 | 91.23 | True | 1100 | 15369.4 |
 | p4-qkdraft | 53/53 + 6/6 | 13164.53 | 551.09 | 122.93 | True | 1100 | 15129.4 |
+| q3km-d0 | 53/53 | 12483.16 | 551.09 | 56.8 | True | 251 | 13270.8 |
+| q3km-d15 | 53/53 + 6/6 | 13971.4 | 551.09 | 101.8 | True | 228 | 15062.0 |
 | vision-i2-gpu-a | 53/53 + 6/6 | 10313.72 | 551.09 | 122.93 | True | 126 | 13221.4 |
 | vision-i3-cpu-a | 53/53 + 6/6 | 12868.54 | 551.09 | 122.93 | True | 126 | 13855.4 |
 | vision-i3-gpu-a | 53/53 | 11380.3 | 551.09 | 77.93 | True | 126 | 13985.4 |
@@ -427,11 +469,14 @@ The first turbo-chain attempt stopped at the BF16 check in ggml_dflash2_lattice.
 | Build run | Tree rows | BLAS from | W8 | SM86 branch | Fallback hit | Replies |
 |---|---:|---:|---:|---|---|---:|
 | turbo-blas | 0 | 1 | 0 | True | True | 3 |
+| turbo-chain-b | 0 | 0 | 0 | True | False | 3 |
 | turbo-chain | 0 | 0 | 0 | False | False | 0 |
 | turbo-hybrid | 0 | 64 | 0 | True | True | 3 |
 | turbo-qad | 0 | 0 | 0 | True | False | 3 |
+| turbo-tree-b | 32 | 0 | 0 | True | False | 3 |
 | turbo-tree | 32 | 0 | 0 | False | False | 0 |
 | turbo-w8 | 0 | 0 | 1 | True | False | 3 |
+| turbo-wide-b | 0 | 0 | 1 | True | False | 3 |
 
 ### Additional tensor maps
 
@@ -469,3 +514,42 @@ GLIMMER_PREFILL=128 GLIMMER_PROPOSAL=3 glimmer_runner MODEL_ROOT --serve-stdio -
 ~~~
 
 The [packed target](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-INT4/tree/a40eef960bfbb0afd41ced4ba1fc168f46d968bf) and [assistant](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-INT4-assistant/tree/1966a87abdb368b106ae19d1382667ecf6d0b928) match the twelve sizes and digests in the engine's source manifest. The test does not enable a control vector. The AtomicChat trials use their own integrated edit.
+
+
+## Strata-Muse and turn termination
+
+In [Strata PR 10562](https://github.com/Niko1221/Strata/pull/10562), standalone strata-muse loaded all 731 IQ4_XS tensors into 14.16 GiB on the GPU. Loading took 152.5 s over the WSL mount. The Q8 cache with 4,096 positions left 0.30 GiB free. All three original requests reached the output cap. The first generation already contained the expected answer and multiple end-of-turn markers. They were still scored as failures.
+
+The pack declares end-of-text 200001 and end-of-turn 200008. The [original generation configuration](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa/generation_config.json) has both as stops. The loader in muse_impl.cuh takes the former, and muse_engine.cu checked only that value in both output loops. The lab variant first asserts both metadata values. With LAB_MUSE_EOT=1 it also accepts token 200008 in either output loop, preserving ignore_eos. This change only controls when serving ends. The model weights and grading stay unchanged.
+
+~~~text
+LAB_MUSE_EOT=1 strata-muse --model FILE --serve --max-context 4096 --chunk 128 --kv q8
+~~~
+
+Original executable SHA-256 58284b65142af59b48d1edf382b54e7a8311119562ebee5c6807ac68b967c0ff. Patched executable 265d3a334a18cb7435f328db600b2b4c2686b83c5addd83532961dc30ab7c7bd. The original IQ4_XS trial did not set the flag. Later Q3_K_M and IQ4_XS EOT trials use this repair. The Q3_K_M run with no draft used 12.73 GiB of weights and left 1.43 GiB free. For muse10562-q3-d15 append the following options to select Meta's BF16-selector assistant and stage the last eight FFN blocks using two scratch slots.
+
+~~~text
+--dflash META_Q4_K_ASSISTANT --draft-tokens 15 --tier-hot 44 --tier-slots 2
+~~~
+
+The [second Strata branch](https://github.com/Niko1221/Strata/pull/10460) reads both token IDs from the metadata. These builds are isolated from the installed Qwen engine.
+
+The repaired Q3_K_M run with no draft returned the three expected answers. The first request stopped after 41 tokens. The two JSON calls took 130.28 and 132.21 s, with 149 and 174 input tokens reused. The last response reached 87 °C, triggering the temperature guard after the response. This run is excluded from recommendations. A complete answer is separate from thermal qualification.
+
+With the staged FFN configuration the engine reported 11.32 GiB of target weights in VRAM, 1,441 MiB staged on the host and a 1,652.6 MiB draft with a host-mapped selector. It left 0.90 GiB free. Both placement and speculation changed, so the improvement from 316.47 to 80.29 s cannot be attributed to one parameter. The paired llama.cpp Windows Q3_K_M screen with a Q4_0 assistant took 4.21 s.
+
+The separate Strata 10460 retry without a draft passed all three prompts. The first attempt to add the Q4_0 assistant reached the matrix check in load_selector_bf16 and failed there. The selector tables have shape [256, 202048, 1, 1] instead of [256, 202048]. The lab patch accepts a four-dimensional table only when both trailing dimensions are one, retaining rank, vocabulary, expected byte length and buffer bounds checks. No tensor bytes are changed on disk. The original binary has SHA-256 52216af25430629112a6d755a5839fe59b1fa2a50a3b851bee84e7b49ec26a07 and the repaired binary 60888f1994cb9844bc20746cdfaacb02d09816332ad9bb409fe670d886cd6bc3.
+
+
+## Windows SM86 development builds
+
+The b13571 release warned that its vector kernel for Q8_0 keys with Q4_0 values was missing during the internal agent screen and vision trials. In those cases the backend explicitly reported a conversion to FP16. The near-full context probes did not log this warning.
+
+The native fa13571 build uses [8aa63a8](https://github.com/ggml-org/llama.cpp/tree/8aa63a8885b334d2cc8c20bff1e477d50f0ebc1c). The fa13578 label is local and identifies [58b4833](https://github.com/ggml-org/llama.cpp/tree/58b4833a34600790b5daa4ef51e6c165b496bd41). The latter includes [DFlash-2 copy elimination](https://github.com/ggml-org/llama.cpp/pull/35371) and six intervening commits. It is not a single-patch ablation. The [mapped KV change](https://github.com/ggml-org/llama.cpp/pull/34174) addresses sparse attention architectures. There is no evidence for applying its NVMe path to the dense Glimmer target.
+
+Both use Windows x64, MSVC 19.44.35230, CMake 4.4.4 with Ninja, CUDA 13.5.37 and cuBLAS 13.10.0.20. The NVIDIA redistributables were verified against the [13.5.0 manifest](https://developer.download.nvidia.com/compute/cuda/redist/redistrib_13.5.0.json). Both builds share the same ggml-cuda.dll SHA-256 a194d394c0a964c74ef6d1aee4bcae292871277b5b7fd7e0dd96f5c287e44be8. Their binaries and hashes are stored separately. Compiler, runtime and build flags differ from the official release. Use the same model commands listed in Reproduction, substituting the specified build.
+
+~~~text
+cmake -G Ninja -B BUILD -S SOURCE -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=86 -DCUDAToolkit_ROOT=CUDA_ROOT -DCMAKE_CUDA_COMPILER=CUDA_ROOT/bin/nvcc.exe -DLLAMA_BUILD_UI=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_CURL=OFF -DGGML_NATIVE=ON "-DGGML_CUDA_FA_QUANTS=q4_0-q4_0;q8_0-q8_0;f16-f16;bf16-bf16;f8_e4m3-f8_e4m3;q8_0-q4_0" -DCMAKE_CUDA_FLAGS=--threads=1
+cmake --build BUILD --target llama-server -j 3
+~~~
