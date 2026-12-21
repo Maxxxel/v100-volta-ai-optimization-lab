@@ -10,6 +10,7 @@ The same seeded, greedy, low-effort OpenAI-compatible streaming client runs on e
 
 | Profile | BFCL v4 parallel_multiple | MMLU Global Facts | Mean of two categories |
 |---|---:|---:|---:|
+| Glimmer-budget-b | – | 66/100 | – |
 | Glimmer-official-a | 168/200 | 51/100 | 67.5% |
 | Qwen4-budget-b | – | 63/100 | – |
 | Qwen4-official-a | 175/200 | 46/100 | 66.75% |
@@ -18,6 +19,7 @@ Each complete category is weighted equally in the local mean. This is neither an
 
 | Run | Calls | s | TTFT / visible ms | Input / decode t/s | Tokens / reasoning | J per task | tok/J | Peak RAM / VRAM MiB | Draft | Limit / errors |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Glimmer-budget-b global_facts (768) | 100 | 376.05 | 390 / 3262 | 283.9 / 49.5 | 17095 / 16003 | 426.76 | 0.401 | 29253 / 14933 | 12934/60915 | 1 / 0 |
 | Glimmer-official-a bfcl (512) | 200 | 964.37 | 1742 / 2603 | 618.2 / 100.1 | 62743 / 11806 | 547.29 | 0.573 | 29268 / 14943 | 55341/108282 | 0 / 0 |
 | Glimmer-official-a global_facts (192) | 100 | 331.27 | 388 / 2782 | 285.7 / 49.6 | 14906 / 14020 | 376.29 | 0.396 | 28450 / 14943 | 11275/51780 | 28 / 0 |
 | Qwen4-budget-b global_facts (768) | 100 | 173.41 | 469 / 1221 | 228.8 / 162.0 | 20259 / 20063 | 178.76 | 1.133 | 20588 / 15783 | 10415/14283 | 4 / 0 |
@@ -31,6 +33,18 @@ Latency columns show medians to first nonempty streamed delta and first visible 
 Glimmer-official-a uses the same IQ3_S, Q4_0 and 15-token draft profile as Glimmer-i3-d15. Qwen4-official-a repeats the local 96K reference. Both run one main model at a time.
 
 Numbers in parentheses are output token limits. The B series repeats Global Facts at 768 tokens. The original BFCL sample is counted only once.
+
+### Matched tasks
+
+Combining the original BFCL 512 result once with Global Facts 768 yields an equal-weight category mean of **75.00% for Glimmer** and **75.25% for Qwen4**. This sensitivity check replaces the shorter Global Facts run. It is a local two-category index.
+
+| Protocol | Both right | Glimmer only | Qwen4 only | Both missed | Exact paired p |
+|---|---:|---:|---:|---:|---:|
+| BFCL 512 | 160 | 8 | 15 | 17 | 0.21 |
+| Global Facts 192 | 33 | 18 | 13 | 36 | 0.4731 |
+| Global Facts 768 | 48 | 18 | 15 | 19 | 0.7283 |
+
+Two-sided exact McNemar tests use discordant item pairs. Results are exploratory. Each model saw each item once per budget. The two budgets share the same 100 questions.
 
 ## Local task screen
 
@@ -54,6 +68,10 @@ The chart shows up to six runs with all three checks correct. Bars show absolute
 
 | Run | Checks | s | First TTFT ms | Input t/s | Decode t/s | GPU J | tok/J | VRAM MiB | RAM MiB | Draft |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| dio-32-a | 3 | 4.78 | 2223 | 562.2 | 112.1 | 475.8 | 0.549 | 13988 | 27944 | 231/405 |
+| et-d15-b | 3 | 128.05 | 74292 | – | – | 6493.7 | 0.039 | 16364 | 32570 | – |
+| et-plain-b | 3 | 12.14 | 1743 | – | – | 1270.8 | 0.203 | 16233 | 29274 | – |
+| exl-d7-b | 3 | 9.76 | 6392 | 671.3 | 36.4 | 754.0 | 0.345 | 13619 | 20084 | 223/259 |
 | exl-plain | 3 | 25.74 | 9821 | 120.1 | 21.8 | 1788.5 | 0.145 | 12081 | 18724 | – |
 | i3-b1024 | 3 | 4.66 | 2046 | 589.7 | 111.1 | 469.2 | 0.554 | 15595 | 30152 | 229/420 |
 | i3-d3 | 3 | 7.81 | 2080 | 576.7 | 47.6 | 836.9 | 0.311 | 15237 | 29462 | 189/207 |
@@ -67,12 +85,18 @@ The chart shows up to six runs with all three checks correct. Bars show absolute
 | i3-ref | 3 | 4.74 | 2117 | 574.1 | 110.9 | 479.5 | 0.542 | 15247 | 29533 | 229/420 |
 | i3-ub128 | 3 | 4.85 | 2221 | 547.9 | 111.1 | 491.4 | 0.529 | 15139 | 29496 | 229/420 |
 | i3-ub512 | 3 | 4.69 | 2067 | 586.5 | 110.4 | 472.6 | 0.55 | 15505 | 29559 | 229/420 |
+| mix36-a | 3 | 4.72 | 2136 | 570.0 | 111.4 | 480.9 | 0.537 | 12989 | 19462 | 230/375 |
 | p3-h4k | 3 | 5.5 | 2790 | 464.6 | 102.8 | 514.5 | 0.505 | 15180 | 32145 | 229/420 |
 | p3-head-only | 3 | 11.75 | 2938 | 492.5 | 29.2 | 821.7 | 0.316 | 15222 | 32287 | 229/420 |
 | p3-iq2 | 3 | 5.01 | 2208 | 572.9 | 98.0 | 500.8 | 0.515 | 12385 | 24798 | 229/390 |
 | p4-q8draft | 3 | 9.99 | 3062 | 365.9 | 41.5 | 751.3 | 0.346 | 15661 | 29083 | 228/435 |
 | p4-qkdraft | 3 | 4.48 | 2134 | 569.4 | 126.4 | 454.0 | 0.575 | 15129 | 28040 | 234/360 |
+| poly897-w1 | 3 | 14.37 | 3026 | 414.8 | 23.6 | 1563.1 | 0.164 | 15034 | 31742 | – |
+| poly897-w8 | 3 | 13.42 | 2840 | 437.1 | 25.4 | 1465.1 | 0.175 | 15112 | 31743 | 34/51 |
 | Qwen4-official-a | 3 | 2.77 | 988 | 1445.0 | 195.8 | 237.3 | 1.239 | 16060 | 20302 | 184/209 |
+| reason-high | 0 | 9.73 | 2159 | 564.5 | 69.7 | 1050.3 | 0.486 | 13991 | 19454 | 418/1187 |
+| reason-medium | 0 | 10.03 | 2157 | 567.1 | 67.2 | 1076.9 | 0.474 | 13987 | 19327 | 415/1356 |
+| reason-xhigh | 0 | 9.0 | 2162 | 567.4 | 77.5 | 968.7 | 0.526 | 13987 | 19519 | 427/1089 |
 | w2-128k | 3 | 5.35 | 2749 | 449.8 | 112.7 | 500.8 | 0.521 | 15760 | 30427 | 231/405 |
 | w2-32k | 3 | 4.72 | 2125 | 570.9 | 111.9 | 476.1 | 0.548 | 15297 | 30617 | 231/405 |
 | w2-64k | 3 | 4.64 | 2103 | 573.9 | 115.3 | 468.6 | 0.557 | 15467 | 30381 | 231/405 |
@@ -109,6 +133,10 @@ llama-server -m MODEL --alias Glimmer15 --host localhost --port 9932 --no-webui 
 
 For d > 0 append `--spec-type draft-dflash2 --spec-draft-model DRAFT --spec-draft-n-max d --spec-draft-ngl 99`. The first Glimmer pair uses IQ3_S with d=0 and d=15. In the overrides below m is a filename suffix, ctx is context, k/v are cache types, cache is host cache MiB, cpu selects logical processors, extra appends arguments and env changes the process environment. An environment setting alone cannot confirm a kernel change.
 
+- **dio-32-a** `{"ctx": 32768, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
+- **et-d15-b** `{"ctx": 4096, "d": 15, "engine": "meta", "port": 9936}`
+- **et-plain-b** `{"ctx": 4096, "d": 0, "engine": "meta", "port": 9935}`
+- **exl-d7-b** `{"ctx": 4096, "d": 7, "engine": "exl", "port": 9934}`
 - **exl-plain** `{"ctx": 4096, "d": 0, "engine": "exl"}`
 - **i3-b1024** `{"b": 1024, "d": 15, "m": "-IQ3_S", "ub": 512}`
 - **i3-d3** `{"d": 3, "m": "-IQ3_S"}`
@@ -122,12 +150,18 @@ For d > 0 append `--spec-type draft-dflash2 --spec-draft-model DRAFT --spec-draf
 - **i3-ref** `{"d": 15, "m": "-IQ3_S"}`
 - **i3-ub128** `{"d": 15, "m": "-IQ3_S", "ub": 128}`
 - **i3-ub512** `{"d": 15, "m": "-IQ3_S", "ub": 512}`
+- **mix36-a** `{"ctx": 32768, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-Lab-Mix36", "v": "q4_0"}`
 - **p3-h4k** `{"ctx": 4096, "d": 15, "m": "-IQ3_S"}`
 - **p3-head-only** `{"d": 15, "extra": ["-ot", "^output\\.weight$=CPU"], "m": "-IQ3_S"}`
 - **p3-iq2** `{"d": 15, "m": "-IQ2_M"}`
 - **p4-q8draft** `{"ctx": 8192, "d": 15, "draft": "dflash-Muse-Glimmer-1.5-30B-Q8_0", "m": "-IQ3_S", "reserve": 4050}`
 - **p4-qkdraft** `{"ctx": 8192, "d": 15, "draft": "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K", "k": "q8_0", "m": "-IQ3_S", "reserve": 2370, "v": "q4_0"}`
+- **poly897-w1** `{"engine": "poly", "window": 1}`
+- **poly897-w8** `{"engine": "poly", "window": 8}`
 - **Qwen4-official-a** `{"m": "qwen", "sets": {"bfcl": 200, "global_facts": 100}}`
+- **reason-high** `{"ctx": 32768, "d": 15, "effort": "high", "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
+- **reason-medium** `{"ctx": 32768, "d": 15, "effort": "medium", "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
+- **reason-xhigh** `{"ctx": 32768, "d": 15, "effort": "xhigh", "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **w2-128k** `{"ctx": 131072, "d": 15, "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **w2-32k** `{"ctx": 32768, "d": 15, "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **w2-64k** `{"ctx": 65536, "d": 15, "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
@@ -179,6 +213,38 @@ OpenClaw 2026.12.16 agent exec used an isolated state directory, a synthetic wor
 
 oc-i3-b used IQ3_S at 32K with Q8_0 keys, Q4_0 values and DFlash-2 Q4_0 at 15. The worker used an hour deadline, six steps and a 1,300-token per-step budget. The clock advanced between scheduled stages. This is a process restart test, not a laptop reboot.
 
+## Internal coding and multi-turn checks
+
+Two Python tasks compare syntax trees to a short list of permitted answers. Equivalent alternatives can miss. Generated code is never executed. One German ledger prompt checks structured JSON. The bundle fixture asks for five distinct native calls including a moved record, then a final answer. The chain stops on the first failure. Time for a partial chain is not time to solution.
+
+| Run | Code / repair / JSON / chain | s | TTFT ms | Input t/s | Decode t/s | GPU J | tok/J | RAM MiB | VRAM MiB | Draft |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| agent-i3-a | Y / Y / Y / 6 of 6 | 12.05 | 392 | 447.1 | 102.0 | 1295.1 | 0.654 | 27868 | 14008 | 737/1515 |
+| agent-iq2-a | Y / Y / Y / 6 of 6 | 12.75 | 395 | 434.6 | 82.9 | 1378.2 | 0.542 | 19351 | 11451 | 644/1410 |
+| agent-mix36-a | Y / Y / Y / 6 of 6 | 13.01 | 409 | 442.2 | 91.3 | 1412.5 | 0.594 | 19847 | 12995 | 727/1545 |
+| agent-qwen-a | N / Y / N / 6 of 6 | 6.92 | 327 | 165.4 | 158.5 | 528.9 | 0.794 | 26358 | 14816 | 256/316 |
+| agent-rco-a | Y / Y / Y / 6 of 6 | 12.26 | 399 | 447.4 | 100.4 | 1316.2 | 0.644 | 19256 | 12337 | 741/1470 |
+
+## Parser diagnostics
+
+Four replays compare streamed fragments, ordinary responses and recipients from a raw templated completion. Different token sequences can change the recipient list. These diagnostic replays never enter the score.
+
+| Case | Stream | Ordinary | Raw | Stream match | Ordinary match |
+|---|---|---|---|---|---|
+| parallel_multiple_0 | math_toolkit_sum_of_multiples, math_toolkit_product_of_primes | math_toolkit_sum_of_multiples, math_toolkit_product_of_primes | math_toolkit_sum_of_multiples, math_toolkit_product_of_primes | True | True |
+| parallel_multiple_21 | data_loading | data_loading | data_loading | False | False |
+| parallel_multiple_26 | bank_get_transaction_history | bank_get_transaction_history | bank_get_transaction_history | False | False |
+| parallel_multiple_31 | lawsuit_fetch_details, lawsuit_fetch_details | lawsuit_fetch_details, lawsuit_fetch_details | lawsuit_fetch_details, lawsuit_fetch_details | False | False |
+
+### Additional profile overrides
+
+- **agent-i3-a** `{"ctx": 32768, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
+- **agent-iq2-a** `{"ctx": 32768, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ2_M", "v": "q4_0"}`
+- **agent-mix36-a** `{"ctx": 32768, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-Lab-Mix36", "v": "q4_0"}`
+- **agent-qwen-a** `{"m": "qwen"}`
+- **agent-rco-a** `{"ctx": 32768, "d": 15, "extra": ["--load-mode", "dio"], "k": "q8_0", "m": "-IQ3_S_RCO", "v": "q4_0"}`
+- **parse-i3-a** `{"d": 15, "m": "-IQ3_S"}`
+
 ## Interpretation and limitations
 
 Both A runs finished all 200 BFCL requests. Qwen missed 14 call counts and 11 argument or function matches. Glimmer emitted too few calls on 25 requests and failed seven further matches. All 200 Glimmer streams ended with tool_calls. The API can return multiple distinct calls. In this protocol, asking for intermediate tool results before finishing the batch loses credit. Executing a guessed tool or feeding the answer back would change the task.
@@ -209,3 +275,64 @@ GLIMMER_MODEL=TARGET GLIMMER_DRAFT=ASSISTANT ./glimmer-exl3-cpp --profile compac
 ~~~
 
 For EXL speculative probes change draft to 7 and use the recorded local port. A locally generated credential is required. All ports refer to loopback. Windows peak RAM includes WSL and other programs. A Linux process RSS is not inferred from the WSL forwarding process.
+
+
+## CUDA runtime comparison
+
+The second EXL attempt used a client that reads only its own lab API credential. EXL3 at seven proposals completed all three prompts on port 9934. Its server reported 223 accepted suggestions out of 259, including 95/105 on each JSON case. With no draft the first request took 11.09 s, with the draft 6.82 s. The EXL target shards total 14,602,165,613 bytes including vision, and the draft shards total 1,387,982,328 bytes.
+
+[Meta ExecuTorch](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-ExecuTorch/tree/e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9/cuda-int4-text) used the text-only INT4 export with [Muse Inference](https://github.com/meta-models/muse-inference/tree/3b5f4d2c176cfd2a0e26d38f4eef993bda743196). The CUDA worker selected the compute_80 PTX fallback on SM86. Files were model.pte (341,855,424 bytes) and aoti_cuda_blob.ptd (16,130,275,456 bytes).
+
+~~~text
+muse-inference serve --model MODEL_DIR/model.pte --context 4096 --concurrency 1 --prefix-cache-entries 0 --default-max-tokens 512 --host localhost --port 9935 --no-dflash
+muse-inference serve --model MODEL_DIR/model.pte --context 4096 --concurrency 1 --prefix-cache-entries 0 --default-max-tokens 512 --host localhost --port 9936 --dflash --dflash-n-draft 15
+~~~
+
+Both HTTP tests passed all three tasks. Meta did not expose per-stage timings or draft acceptance in these streams. The 15-token run used 6,494 GPU joules against 1,271 without the draft. The last two calls took 24.78 and 24.71 seconds with the draft versus 4.37 and 4.27 seconds without. WDDM reported 1.31 GB shared GPU memory during the draft run. Shared memory is system-wide. Graph capture finished before the final request. This is consistent with severe memory pressure.
+
+## Additional GGUF inspections
+
+The [Unsloth revision](https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF) and the official Meta Q4_K share the template hash, all 731 tensor names, shapes, types and packed lengths. The UD-Q4_K_XL file is 320 bytes smaller. Reconstructing the Unsloth file with its own header and Meta payloads reordered by name yielded a different SHA-256. Six of seven 4 KiB probes differed. The two exports remain separate candidates.
+
+The UD-IQ3_M gate projections include 32 IQ3_S, 12 Q4_K and eight IQ3_XXS matrices. In UD-IQ2_XXS only four of 52 gate tensors are IQ2_XXS. AtomicChat IQ2_XXS uses that format for all 52 gates. AtomicChat IQ4_XS keeps V at Q5_K and the output at Q6_K. These are tensor-directory observations. A header probe is not a successful inference run.
+
+## Serving alternatives
+
+[vLLM 0.35.0 Marlin](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/model_executor/layers/quantization/utils/marlin_utils_fp4.py) accepts a CUDA device of capability 7.5 or greater for weight-only FP4. Native FP4 execution is a different path. [SGLang 1.0.1](https://github.com/sgl-project/sglang/blob/v1.0.1/python/sglang/srt/model_loader/gguf_name_maps.py) has a Glimmer GGUF name map. Its [recipe](https://github.com/sgl-project/sglang/blob/ad1c22dcfcc6ae41c550186cfef021574e2e2c94/docs/cookbook/autoregressive/Meta/MuseGlimmer1.5.mdx) requires a separate tokenizer and describes standard text-only decoding for the Q4_K file. Standard AWQ and GPTQ candidates in the survey were approximately 22.2–22.3 GB. The [smaller HGPTQ variant](https://huggingface.co/nchapman/Muse-Glimmer-1.5-30B-W4A16-HGPTQ) uses custom vocabulary kernels. No generic AWQ result can be inferred from that file.
+
+
+## Native SM86 probes
+
+The experimental Linux builds use Ubuntu 22.04 on WSL, GCC 11.4.0, nvcc 12.8.93, CMake CUDA architecture 86 and one GPU. These launchers use process groups and a local heartbeat. The native Strata tests use the same rendered three prompts through the GEN line protocol. Timings on that interface exclude loading. The OpenAI client is measured separately.
+
+PolyStrata [5090b679](https://github.com/simplexai-labs/PolyStrata/pull/897) used Meta Q4_K with --model MODEL --serve --max-context 4096 --prompt-batch 128 --window 1 or 8. Both processes reported engine exit zero and all three DONE records. A wrapper returned 1 after the engine had exited successfully. Both supervisor assertions remain in the audit logs. The wrapper now preserves the native exit status. The lookup window accepted 34/51 proposed tokens. Window 1 is serial.
+
+The [Strata unified branch](https://github.com/Niko1221/Strata/pull/10460) at 3aa481a4 built the strata-glimmer entry point. The first tokenizer rejected the llama4 pre-tokenizer label on the AtomicChat file before inference. The original [Meta tokenizer](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/tree/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa) and the Meta GGUF frontend agreed on all 1,288, 175 and 175 input IDs. A second check verifies the embedded template and special symbol IDs. A clean target rebuild succeeded after a shell error at the end of the first build script.
+
+The [Glimmer Turbo patch](https://github.com/NevermindNilas/glimmer-turbo/tree/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c) uses [llama.cpp e922afc6](https://github.com/ggml-org/llama.cpp/tree/e922afc6eaafefa3aafe1ef5a806643171b46841). The lab adds a dispatch option inside the supported type and shared-memory guards of ggml_cuda_should_use_mmq. On CC 860, a positive LAB_BLAS_FROM threshold returns false for ne11 at or above the threshold, allowing fallback. Zero retains the original route. An activation log confirms the dispatch decision only. No kernel-level trace is implied. The original and modified CUDA libraries have separate hashes.
+
+The first turbo-chain attempt stopped at the BF16 check in ggml_dflash2_lattice. The AtomicChat Q4_0 draft stores both selector tables as Q4_0. The overlapping tree setup with the same incompatibility was stopped at load time. The later Turbo runs use the official Q4_K draft with both selector tables in BF16. The normal Windows release does support the Q4_0 assistant.
+
+| Build run | Tree rows | BLAS from | W8 | SM86 branch | Fallback hit | Replies |
+|---|---:|---:|---:|---|---|---:|
+| turbo-chain | 0 | 0 | 0 | False | False | 0 |
+| turbo-tree | 32 | 0 | 0 | False | False | 0 |
+
+### Additional tensor maps
+
+| File | Bytes | FFN gates | Value projections | Output | SHA-256 prefix |
+|---|---:|---|---|---|---|
+| [Muse-Glimmer-1.5-30B-Uncensored-IQ2_XS.gguf](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/blob/f20fac75066605b274f66f86defa22bc4533fe5f/Muse-Glimmer-1.5-30B-Uncensored-IQ2_XS.gguf) | 8713868480 | IQ2_XS × 52 | Q4_K × 52 | Q5_K × 1 | 205230d283b2 |
+| [Muse-Glimmer-1.5-30B-Uncensored-IQ2_XXS.gguf](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/blob/f20fac75066605b274f66f86defa22bc4533fe5f/Muse-Glimmer-1.5-30B-Uncensored-IQ2_XXS.gguf) | 7955190976 | IQ2_XXS × 52 | Q4_K × 52 | Q5_K × 1 | e276c981177a |
+| [Muse-Glimmer-1.5-30B-Uncensored-IQ4_XS.gguf](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/blob/f20fac75066605b274f66f86defa22bc4533fe5f/Muse-Glimmer-1.5-30B-Uncensored-IQ4_XS.gguf) | 15218454464 | IQ4_XS × 52 | Q5_K × 52 | Q6_K × 1 | be1dfc821e7e |
+| [Muse-Glimmer-1.5-30B-Uncensored-Q2_K.gguf](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/blob/f20fac75066605b274f66f86defa22bc4533fe5f/Muse-Glimmer-1.5-30B-Uncensored-Q2_K.gguf) | 10686723520 | Q2_K × 52 | Q4_K × 52 | Q6_K × 1 | 0b4dd0dbfdd5 |
+| [Muse-Glimmer-1.5-30B-Uncensored-Q3_K_M.gguf](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/blob/f20fac75066605b274f66f86defa22bc4533fe5f/Muse-Glimmer-1.5-30B-Uncensored-Q3_K_M.gguf) | 13680542176 | Q3_K × 52 | Q5_K × 2, Q4_K × 50 | Q6_K × 1 | f0683380ee9d |
+| [Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/blob/f20fac75066605b274f66f86defa22bc4533fe5f/Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf) | 16935316192 | Q4_K × 52 | Q6_K × 26, Q4_K × 26 | Q6_K × 1 | 8550cacbb313 |
+| [Muse-Glimmer-1.5-30B-Uncensored.i1-IQ3_M.gguf](https://huggingface.co/mradermacher/Muse-Glimmer-1.5-30B-Uncensored-i1-GGUF/blob/94cfe002de74650ee80f4e6843cc95248514b997/Muse-Glimmer-1.5-30B-Uncensored.i1-IQ3_M.gguf) | 12818298112 | IQ3_S × 52 | Q4_K × 52 | Q6_K × 1 | ce382de2e316 |
+| [Muse-Glimmer-1.5-30B-UD-IQ2_XXS.gguf](https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/blob/3fd47b689ebdc2e160b537717cae869a85e1811a/Muse-Glimmer-1.5-30B-UD-IQ2_XXS.gguf) | 10740580128 | IQ2_S × 20, IQ2_XXS × 4, IQ3_S × 24, IQ3_XXS × 4 | IQ2_S × 4, IQ3_XXS × 24, Q4_K × 24 | IQ3_S × 1 | e47bd96abd79 |
+| [Muse-Glimmer-1.5-30B-UD-IQ3_M.gguf](https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/blob/3fd47b689ebdc2e160b537717cae869a85e1811a/Muse-Glimmer-1.5-30B-UD-IQ3_M.gguf) | 13354025248 | IQ3_XXS × 8, IQ3_S × 32, Q4_K × 12 | Q4_K × 48, Q5_K × 4 | Q4_K × 1 | 35f3b01dde6e |
+| [Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf](https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/blob/3fd47b689ebdc2e160b537717cae869a85e1811a/Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf) | 15686273120 | Q4_K × 52 | Q4_K × 52 | Q4_K × 1 | 638bff03d01a |
+
+The names in the tensor map table are revision links. The original model hashes refer to the full files on the hub. Header-only probes never count as benchmark results.
+
+The parser replay found the same ordered tool names in all three paths for the four sampled tasks. On three missed tasks the raw generations already omitted required calls. These cases do not implicate the streaming client. No extrapolation to all errors is made.
