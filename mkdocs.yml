@@ -41,8 +41,10 @@ markdown_extensions:
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
 extra_css:
+  - stylesheets/ampere.css
   - stylesheets/lab.css?v=3607ea475b0e383b
 extra_javascript:
+  - javascripts/ampere.js
   - javascripts/screening.js?v=7af8f50daa3611bf
   - assets/benchmarks/benchmark-table-data.js
   - javascripts/benchmark-tables.js

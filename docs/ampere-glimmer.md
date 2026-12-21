@@ -10,7 +10,8 @@ The same seeded, greedy, low-effort OpenAI-compatible streaming client runs on e
 
 | Profile | BFCL v4 parallel_multiple | MMLU Global Facts | Mean of two categories |
 |---|---:|---:|---:|
-| Glimmer-official-a | 168/200 | – | – |
+| Glimmer-official-a | 168/200 | 51/100 | 67.5% |
+| Qwen4-budget-b | – | 63/100 | – |
 | Qwen4-official-a | 175/200 | 46/100 | 66.75% |
 
 Each complete category is weighted equally in the local mean. This is neither an official aggregate nor a full BFCL or MMLU score. Partial runs and internal tests are excluded.
@@ -18,10 +19,12 @@ Each complete category is weighted equally in the local mean. This is neither an
 | Run | Calls | s | TTFT / visible ms | Input / decode t/s | Tokens / reasoning | J per task | tok/J | Peak RAM / VRAM MiB | Draft | Limit / errors |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Glimmer-official-a bfcl (512) | 200 | 964.37 | 1742 / 2603 | 618.2 / 100.1 | 62743 / 11806 | 547.29 | 0.573 | 29268 / 14943 | 55341/108282 | 0 / 0 |
+| Glimmer-official-a global_facts (192) | 100 | 331.27 | 388 / 2782 | 285.7 / 49.6 | 14906 / 14020 | 376.29 | 0.396 | 28450 / 14943 | 11275/51780 | 28 / 0 |
+| Qwen4-budget-b global_facts (768) | 100 | 173.41 | 469 / 1221 | 228.8 / 162.0 | 20259 / 20063 | 178.76 | 1.133 | 20588 / 15783 | 10415/14283 | 4 / 0 |
 | Qwen4-official-a bfcl (512) | 200 | 340.79 | 689 / 814 | 811.3 / 190.5 | 38038 / 5296 | 174.76 | 1.088 | 29303 / 16074 | 24179/26915 | 0 / 0 |
 | Qwen4-official-a global_facts (192) | 100 | 123.85 | 445 / 882 | 251.7 / 156.8 | 12436 / 12315 | 125.72 | 0.989 | 30871 / 16072 | 6400/8800 | 41 / 0 |
 
-[BFCL v4](https://github.com/ShishirPatil/gorilla/tree/6ea57973c7a6097fd7c5915698c54c17c5b1b6c8/berkeley-function-call-leaderboard/bfcl_eval) uses all 200 non-live parallel_multiple tasks in file order. One user request per task, native functions only, stop at 512 generated tokens. Python AST matching uses the pinned parallel checker with converted OpenAI function names and no tool execution. [MMLU](https://huggingface.co/datasets/cais/mmlu/tree/c30699e8356da336a370243923dbaf21066bb9fe/global_facts) uses all 100 Global Facts test items, zero-shot chat, single uppercase letter after trimming, 192 generated tokens in A. Truncation counts against exact match. A large number of length stops makes this a budget test.
+[BFCL v4](https://github.com/ShishirPatil/gorilla/tree/6ea57973c7a6097fd7c5915698c54c17c5b1b6c8/berkeley-function-call-leaderboard/bfcl_eval) uses all 200 non-live parallel_multiple tasks in file order. One user request per task, native functions only, stop at 512 generated tokens. Python AST matching uses the pinned parallel checker with converted OpenAI function names and no tool execution. [MMLU](https://huggingface.co/datasets/cais/mmlu/tree/c30699e8356da336a370243923dbaf21066bb9fe/global_facts) uses all 100 Global Facts test items, zero-shot chat, single uppercase letter after trimming, 192 generated tokens in A. Only the final trimmed letter is scored. Length stops are reported separately, including a correct letter at the exact limit. A large number of length stops makes this a budget test.
 
 Latency columns show medians to first nonempty streamed delta and first visible text or tool fragment. Times sum requests, excluding server startup. Token counts are server totals. Reasoning uses reported counts for Qwen, re-tokenized reasoning text for Glimmer. Remaining tokens may include markup or tools. GPU measurements cover the device, with polling intervals of approximately 80 ms. Single-slot reuse is possible. Concurrent background builds and file transfers may affect throughput.
 
@@ -45,8 +48,13 @@ Qwen4 used Strata MTP plus suffix prediction. The exact-match miss in run A was 
 
 Fresh process per row, one slot. Retrieve item 103 in 140 rows, emit integers 1 through 32 as JSON, repeat the JSON prompt. The last call may reuse the prefix. Three exact checks, seed 42, temperature zero, 120/195/195 token limits. The clock starts immediately before the request. TTFT includes reasoning. Power integration uses NVIDIA board readings every ~80 ms, including baseline consumption. GPU and system RAM peaks include other apps. No CPU energy estimate. Rows are exploratory, including cache-dependent repeats.
 
+The chart shows up to six runs with all three checks correct. Bars show absolute values on a shared scale for the displayed runs. The table includes failures unless filtered.
+
+<div id="ampere-compare"></div>
+
 | Run | Checks | s | First TTFT ms | Input t/s | Decode t/s | GPU J | tok/J | VRAM MiB | RAM MiB | Draft |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| exl-plain | 3 | 25.74 | 9821 | 120.1 | 21.8 | 1788.5 | 0.145 | 12081 | 18724 | – |
 | i3-b1024 | 3 | 4.66 | 2046 | 589.7 | 111.1 | 469.2 | 0.554 | 15595 | 30152 | 229/420 |
 | i3-d3 | 3 | 7.81 | 2080 | 576.7 | 47.6 | 836.9 | 0.311 | 15237 | 29462 | 189/207 |
 | i3-d7 | 3 | 5.44 | 2123 | 569.0 | 86.0 | 555.9 | 0.468 | 15245 | 29516 | 216/287 |
@@ -62,6 +70,8 @@ Fresh process per row, one slot. Retrieve item 103 in 140 rows, emit integers 1 
 | p3-h4k | 3 | 5.5 | 2790 | 464.6 | 102.8 | 514.5 | 0.505 | 15180 | 32145 | 229/420 |
 | p3-head-only | 3 | 11.75 | 2938 | 492.5 | 29.2 | 821.7 | 0.316 | 15222 | 32287 | 229/420 |
 | p3-iq2 | 3 | 5.01 | 2208 | 572.9 | 98.0 | 500.8 | 0.515 | 12385 | 24798 | 229/390 |
+| p4-q8draft | 3 | 9.99 | 3062 | 365.9 | 41.5 | 751.3 | 0.346 | 15661 | 29083 | 228/435 |
+| p4-qkdraft | 3 | 4.48 | 2134 | 569.4 | 126.4 | 454.0 | 0.575 | 15129 | 28040 | 234/360 |
 | Qwen4-official-a | 3 | 2.77 | 988 | 1445.0 | 195.8 | 237.3 | 1.239 | 16060 | 20302 | 184/209 |
 | w2-128k | 3 | 5.35 | 2749 | 449.8 | 112.7 | 500.8 | 0.521 | 15760 | 30427 | 231/405 |
 | w2-32k | 3 | 4.72 | 2125 | 570.9 | 111.9 | 476.1 | 0.548 | 15297 | 30617 | 231/405 |
@@ -87,6 +97,7 @@ Lookup and first JSON only. No repeated prompt.
 | Profile | Hits / 2 | s | Decode t/s | GPU J | VRAM MiB |
 |---|---:|---:|---:|---:|---:|
 | p3-qad-plain | 2 | 11.53 | 17.3 | 1134.9 | 15389 |
+| p4-qad-reserve | 2 | 10.9 | 28.2 | 667.2 | 15369 |
 
 ## Reproduction
 
@@ -98,6 +109,7 @@ llama-server -m MODEL --alias Glimmer15 --host localhost --port 9932 --no-webui 
 
 For d > 0 append `--spec-type draft-dflash2 --spec-draft-model DRAFT --spec-draft-n-max d --spec-draft-ngl 99`. The first Glimmer pair uses IQ3_S with d=0 and d=15. In the overrides below m is a filename suffix, ctx is context, k/v are cache types, cache is host cache MiB, cpu selects logical processors, extra appends arguments and env changes the process environment. An environment setting alone cannot confirm a kernel change.
 
+- **exl-plain** `{"ctx": 4096, "d": 0, "engine": "exl"}`
 - **i3-b1024** `{"b": 1024, "d": 15, "m": "-IQ3_S", "ub": 512}`
 - **i3-d3** `{"d": 3, "m": "-IQ3_S"}`
 - **i3-d7** `{"d": 7, "m": "-IQ3_S"}`
@@ -113,6 +125,8 @@ For d > 0 append `--spec-type draft-dflash2 --spec-draft-model DRAFT --spec-draf
 - **p3-h4k** `{"ctx": 4096, "d": 15, "m": "-IQ3_S"}`
 - **p3-head-only** `{"d": 15, "extra": ["-ot", "^output\\.weight$=CPU"], "m": "-IQ3_S"}`
 - **p3-iq2** `{"d": 15, "m": "-IQ2_M"}`
+- **p4-q8draft** `{"ctx": 8192, "d": 15, "draft": "dflash-Muse-Glimmer-1.5-30B-Q8_0", "m": "-IQ3_S", "reserve": 4050}`
+- **p4-qkdraft** `{"ctx": 8192, "d": 15, "draft": "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K", "k": "q8_0", "m": "-IQ3_S", "reserve": 2370, "v": "q4_0"}`
 - **Qwen4-official-a** `{"m": "qwen", "sets": {"bfcl": 200, "global_facts": 100}}`
 - **w2-128k** `{"ctx": 131072, "d": 15, "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
 - **w2-32k** `{"ctx": 32768, "d": 15, "k": "q8_0", "m": "-IQ3_S", "v": "q4_0"}`
@@ -131,6 +145,7 @@ For d > 0 append `--spec-type draft-dflash2 --spec-draft-model DRAFT --spec-draf
 - **w2-rco** `{"d": 15, "m": "-IQ3_S_RCO"}`
 - **w2-unpinned** `{"d": 15, "env": {"GGML_CUDA_NO_PINNED": "1"}, "m": "-IQ3_S"}`
 - **p3-qad-plain** `{"ctx": 4096, "d": 0, "k": "q8_0", "m": "Muse-Glimmer-1.5-30B-INT4-Q4_K", "tasks": 2, "v": "q4_0"}`
+- **p4-qad-reserve** `{"ctx": 4096, "d": 15, "draft": "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K", "k": "q8_0", "m": "Muse-Glimmer-1.5-30B-INT4-Q4_K", "reserve": 3300, "tasks": 2, "v": "q4_0"}`
 
 Qwen4-35B-A3B Uncensored SC117 IQ2_S 96K, local Strata 0.1.81 fb649f5f43bb CUDA 13.0. Prefill 4096, KV int8, automatic expert cache, 768 MiB reserve, prompt cache interval 4096, IQ4_NL ngram, MTP depth 3. Local expert profile and snapshot remain private.
 
@@ -140,7 +155,6 @@ Qwen4-35B-A3B Uncensored SC117 IQ2_S 96K, local Strata 0.1.81 fb649f5f43bb CUDA 
 
 - Muse-Glimmer-1.5-30B-Uncensored-IQ2_M.gguf · 9845178816 bytes · f1dd056f021fe6d74ecbfc1b24e27e4bc7d48213cb9dc6bbc40565bc11d188c6
 - Muse-Glimmer-1.5-30B-Uncensored-IQ3_S.gguf · 12524102336 bytes · 941fd0ab6ac8eb3ba01f5be1a962608163010f981213f29bc9c7e9c0c834f388
-- Muse-Glimmer-1.5-30B-Uncensored-Q8_0.gguf · 29612982752 bytes · 804a11de4dda3d941ff43a3e3fb279288d0d5cf27a92a1e0624ec807b3dd20d7
 - Muse-Glimmer-1.5-30B-Uncensored-RCO-10650M-IQ3_S_RCO.gguf · 10649952448 bytes · 4f6695bf45e374ca2115ba8c8c2989314474f6d72f16bd2af273a53f2ddf69f8
 - dflash-Muse-Glimmer-1.5-30B-Q4_0.gguf · 1573620736 bytes · ade49be1cfe1eb9c697431ebd0c86533529207ce19bebc8b98d1ecabe755611a
 - dflash-Muse-Glimmer-1.5-30B-Q8_0.gguf · 2959526912 bytes · b261158ba7a3944c723da189adaa5f0f92fefe71310b4e7ae4bdd96c02331235
@@ -154,6 +168,16 @@ Qwen4-35B-A3B Uncensored SC117 IQ2_S 96K, local Strata 0.1.81 fb649f5f43bb CUDA 
 ## Exceptions
 
 The first no-mmap probe failed at argument parsing. Build b13571 uses --load-mode none. Only completed screens appear above. [Earlier Volta controls](matrix.md) motivated microbatch, prefix, draft and power checks. NVML reports unsupported power management on this laptop. No voltage changes were made.
+
+## OpenClaw and checkpoint verification
+
+OpenClaw 2026.12.16 agent exec used an isolated state directory, a synthetic workspace, an allowlist limited to read and the local OpenAI chat endpoint. The desktop launcher initially failed a security-helper check. The same version installed from npm in the laboratory used an isolated environment. The separate project worker test used the existing local plugin code. One Node process planned the task and exited. A new Node process reopened the checkpoint, advanced the remaining stages and called the scheduler once more after completion. No production gateway or external channel was used.
+
+| Profile | CLI exact | Reads | CLI s | Checkpoint exact | Steps | Idle | Worker s | Total J | VRAM MiB |
+|---|---|---:|---:|---|---:|---|---:|---:|---:|
+| oc-i3-b | True | 1 | 36.02 | True | 3 | True | 13.35 | 3327 | 14961 |
+
+oc-i3-b used IQ3_S at 32K with Q8_0 keys, Q4_0 values and DFlash-2 Q4_0 at 15. The worker used an hour deadline, six steps and a 1,300-token per-step budget. The clock advanced between scheduled stages. This is a process restart test, not a laptop reboot.
 
 ## Interpretation and limitations
 
@@ -172,3 +196,16 @@ The local Qwen baseline and earlier V100 experiments have different hardware and
 - [PolyStrata 897](https://github.com/simplexai-labs/PolyStrata/pull/897), [Strata 10460](https://github.com/Niko1221/Strata/pull/10460), [Strata 10562](https://github.com/Niko1221/Strata/pull/10562), [ExLlamaV3](https://github.com/turboderp-org/exllamav3), [Glimmer EXL3 CPP](https://github.com/snirjhar-colab/glimmer-exl3-cpp) and [tree patch](https://github.com/NevermindNilas/glimmer-turbo). Build status and inference are separate.
 - [RTX 3090 notes](https://doug.sh/posts/glimmer-vllm-rtx-3090/), [Basalt](https://github.com/jesdga95/basalt/blob/main/docs/models/museglimmer.md) and [Ampere fork](https://github.com/dunkman/Basalt-Ampere). A 24 GB card has a materially different memory budget.
 - [DFlash](https://arxiv.org/abs/2602.06036), [Marlin](https://arxiv.org/abs/2408.11743), [QServe](https://arxiv.org/abs/2405.04532). These papers inform the test design. Throughput figures come from local inference.
+
+
+## Additional engine and draft notes
+
+- **Glimmer EXL3 CPP** [04113b9](https://github.com/snirjhar-colab/glimmer-exl3-cpp/tree/04113b9), ExLlamaV3 1.7.5, Python 3.12.9, Torch 2.10.0+cu128, CUDA 12.8.93, Ubuntu 22.04 under WSL. [3.0 bpw target H6 V6](https://huggingface.co/snirjhar-colab/Muse-Glimmer-1.5-30B-OpenUncensored-EXL3-3.0bpw-H6-V6/tree/96f636317757fd0e965ff09d027a19e425a6f733), [3.0 bpw draft](https://huggingface.co/Honkware/Muse-Glimmer-1.5-30B-assistant-exl3-3.0bpw/tree/1cf5d8c26579afced7f6a26b96059b4a9acb882e). The first polling client received 401. The authenticated loopback client used the same loaded process for the complete three-task run. The unauthenticated supervisor recorded an early process exit after the final response. Lookup, JSON and repeated JSON took 11.09, 10.40 and 4.25 seconds. The following three startup probes (EXL with draft, ExecuTorch with and without draft) hit a port still in TIME_WAIT. They yielded no inference and require separate ports.
+- **Meta QAD** with matching Q4_K draft and 3300 MiB reserve placed 43/53 layers on the GPU. Its two requests passed. The larger Q8_0 draft with IQ3_S left 50/53 layers on device at 4050 MiB reserve. The Q4_K draft with IQ3_S and Q8_0/Q4_0 KV kept all 53 layers on the device. These are joint settings. They do not isolate draft precision from reserve and cache changes.
+- **Lab Mix36** is a local tensor-level combination of the pinned AtomicChat IQ3_S and IQ2_M GGUF files. The IQ3_S file supplies the header, attention, embeddings, head, all FFN down projections and boundary layers. Replace exactly the 72 FFN gate and up tensors from blocks 8 through 43 with the IQ2_S tensors from the IQ2_M file. Repack in source offset order with 32-byte alignment, updating type and offset fields. Verify matching templates, all 731 names and shapes, the F32 tensors and the final digest. Size 11,477,459,648 bytes. SHA-256 b5e8072348bd649b192b74160c197672101d97f85d0753fe761a5ab28d6c7c5b. This is a byte-preserving splice of packed tensors. It has no new calibration pass.
+
+~~~text
+GLIMMER_MODEL=TARGET GLIMMER_DRAFT=ASSISTANT ./glimmer-exl3-cpp --profile compact --draft 0 --ctx 4096 --kv Q6 --vision off --ram 256 --effort low --host localhost --port 9932
+~~~
+
+For EXL speculative probes change draft to 7 and use the recorded local port. A locally generated credential is required. All ports refer to loopback. Windows peak RAM includes WSL and other programs. A Linux process RSS is not inferred from the WSL forwarding process.

@@ -1,0 +1,10 @@
+#ampere-compare { padding: .8rem 1rem; border: 1px solid var(--md-default-fg-color--lightest); border-radius: .45rem; margin-bottom: 1rem; }
+#ampere-compare > div { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; font-size: .73rem; }
+#ampere-compare input[type=search], #ampere-compare select { font: inherit; background: var(--md-default-bg-color); color: var(--md-default-fg-color); padding: .32rem .5rem; border: 1px solid var(--md-default-fg-color--light); border-radius: .22rem; max-width: 100%; }
+#ampere-compare input[type=checkbox] { accent-color: var(--md-primary-fg-color); }
+#ampere-compare [role=status] { margin-left: auto; color: var(--md-default-fg-color--light); }
+#ampere-compare ol { margin: .6rem 0 0; padding: 0; }
+#ampere-compare li { margin: 0; display: grid; grid-template-columns: minmax(7rem, 32%) 1fr 3.4rem; gap: .4rem; font-size: .68rem; align-items: center; min-height: 1.35rem; }
+#ampere-compare li span { overflow-wrap: anywhere; }
+#ampere-compare li i { height: .45rem; background: var(--md-primary-fg-color); border-radius: .1rem; }
+#ampere-compare li strong { font-variant-numeric: tabular-nums; text-align: right; }
